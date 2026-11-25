@@ -1,6 +1,7 @@
-//! `autoversion.decide`, `autoversion.check` and `autoversion.surface`: the
-//! commands, each made of the layers it reads through; `check` alone refuses
-//! on a step of its own, the version the product declares.
+//! `autoversion.decide`, `autoversion.check`, `autoversion.surface` and
+//! `autoversion.errors`: the commands, each made of the layers it reads
+//! through; `check` refuses on a step of its own, the version the product
+//! declares, and `errors check` on the catalogue it holds to the standard.
 
 use wisent_errors::{Cause, Operation};
 
@@ -42,5 +43,33 @@ pub static SURFACE: Operation = Operation {
     summary: "print a Python package's public names: its __all__, or with --module-bindings its public module-level bindings",
     docs: DOCS,
     causes: &[],
+    warnings: &[],
+};
+
+pub static CHECKOUT_UNREADABLE: Cause = Cause {
+    id: "checkout-unreadable",
+    failed: "listing the checkout --root names, whose tests the catalogue is held to",
+    cause: "the system refused to list it: the path names no folder, a file, or a folder this user may not read",
+    remedy: "name the repository's checkout with --root, a folder that exists and this user can read, by a path from the directory autoversion runs in",
+    test: "tests/errors/main.rs::errors_check_holds_the_catalogue_to_the_standard_or_names_every_problem",
+    ..PLAIN
+};
+
+pub static STANDARD_UNMET: Cause = Cause {
+    id: "standard-unmet",
+    failed: "holding the catalogue src/errors declares to the error standard, with the tests under the checkout --root names",
+    cause: "a declaration breaks a rule of wisent-errors, a cause names a test function its file does not declare, or tests/untested-causes.json lists an entry the catalogue does not back",
+    remedy: "fix each problem the refusal lists: write the test function a cause names, or list it in tests/untested-causes.json with why no local state provokes it, and remove an entry the catalogue does not back",
+    test: "tests/errors/main.rs::errors_check_holds_the_catalogue_to_the_standard_or_names_every_problem",
+    ..PLAIN
+};
+
+pub static ERRORS: Operation = Operation {
+    id: "autoversion.errors",
+    entries: &["autoversion errors check"],
+    uses: &[],
+    summary: "hold every functionality and cause src/errors declares to the error standard, each cause's test looked up under the checkout --root names",
+    docs: DOCS,
+    causes: &[&CHECKOUT_UNREADABLE, &STANDARD_UNMET],
     warnings: &[],
 };

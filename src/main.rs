@@ -16,17 +16,18 @@ use std::process::ExitCode;
 
 use serde_json::{json, Value};
 
-use autoversion::surfaces;
-use errors::commands::EXPECTED_VERSION_UNMADE;
+use autoversion::{surfaces, RuleError};
+use errors::commands::{CHECKOUT_UNREADABLE, EXPECTED_VERSION_UNMADE, STANDARD_UNMET};
 use errors::document::{DOCUMENT_NOT_JSON, DOCUMENT_UNREADABLE, SURFACE_KEY_MISSING, SURFACE_NOT_NAMES};
 use errors::product::{COMMAND_REFUSED, FLAG_INCOMPLETE, FLAG_UNRECOGNIZED};
-use errors::{refuse, Declared, AUTOVERSION, CHECK, DOCUMENT};
+use errors::{refuse, Declared, AUTOVERSION, CHECK, DOCUMENT, ERRORS, OPERATIONS};
 
 const USAGE: &str = "usage:
   autoversion [--json] decide --current VERSION --published-surface FILE --candidate-surface FILE [--breaking]
   autoversion [--json] check --current VERSION --published-init FILE --candidate-init FILE [--expect VERSION] [--breaking] [--module-bindings]
   autoversion surface --python-init FILE [--module-bindings]
-  autoversion [--json] order --older VERSION --newer VERSION";
+  autoversion [--json] order --older VERSION --newer VERSION
+  autoversion [--json] errors check --root DIR";
 
 /// The flags after a subcommand: values by name, switches present or not.
 struct Flags {
@@ -69,7 +70,13 @@ impl Flags {
 
 fn read_surface(path: &str) -> Result<Vec<String>, Declared> {
     let text = std::fs::read_to_string(path)
-        .map_err(|error| refuse(&DOCUMENT, &DOCUMENT_UNREADABLE, format!("{path}: {error}")))?;
+        .map_err(|error| {
+            refuse(
+                &DOCUMENT,
+                &DOCUMENT_UNREADABLE,
+                format!("{path}: {error}; name a surface file that exists and this user can read"),
+            )
+        })?;
     let document: Value = serde_json::from_str(&text)
         .map_err(|error| refuse(&DOCUMENT, &DOCUMENT_NOT_JSON, format!("{path}: not JSON: {error}")))?;
     let names = document.get("surface").ok_or_else(|| {
@@ -129,6 +136,20 @@ fn decision_fields(decision: &autoversion::Decision) -> Vec<(&'static str, Value
     ]
 }
 
+/// The rule's decision on two surfaces, each with the file it was read from:
+/// the rule reads names alone, so an empty surface it refuses is named here
+/// by its file.
+fn decide(current: &str, published: (&str, &[String]), candidate: (&str, &[String]), breaking: bool) -> Result<autoversion::Decision, Declared> {
+    autoversion::decide(current, published.1, candidate.1, breaking).map_err(|error| match error {
+        // The rule reads the published surface first, so it is the one refused when both are empty.
+        RuleError::EmptySurface(message) => {
+            let path = if published.1.is_empty() { published.0 } else { candidate.0 };
+            RuleError::EmptySurface(format!("{path}: {message}")).into()
+        }
+        other => other.into(),
+    })
+}
+
 fn run(arguments: &[String]) -> Result<(), Declared> {
     let (global_json, arguments) = match arguments.split_first() {
         Some((first, rest)) if first == "--json" => (true, rest),
@@ -150,12 +171,14 @@ fn run(arguments: &[String]) -> Result<(), Declared> {
                 &["--current", "--published-surface", "--candidate-surface"],
                 &["--breaking", "--json"],
             )?;
-            let published = read_surface(flags.required("--published-surface")?)?;
-            let candidate = read_surface(flags.required("--candidate-surface")?)?;
-            let decision = autoversion::decide(
+            let published_path = flags.required("--published-surface")?;
+            let candidate_path = flags.required("--candidate-surface")?;
+            let published = read_surface(published_path)?;
+            let candidate = read_surface(candidate_path)?;
+            let decision = decide(
                 flags.required("--current")?,
-                &published,
-                &candidate,
+                (published_path, &published),
+                (candidate_path, &candidate),
                 flags.switch("--breaking"),
             )?;
             emit(
@@ -176,14 +199,14 @@ fn run(arguments: &[String]) -> Result<(), Declared> {
                 &["--breaking", "--module-bindings", "--json"],
             )?;
             let bindings = flags.switch("--module-bindings");
-            let published =
-                surfaces::python_surface(Path::new(flags.required("--published-init")?), bindings)?;
-            let candidate =
-                surfaces::python_surface(Path::new(flags.required("--candidate-init")?), bindings)?;
-            let decision = autoversion::decide(
+            let published_path = flags.required("--published-init")?;
+            let candidate_path = flags.required("--candidate-init")?;
+            let published = surfaces::python_surface(Path::new(published_path), bindings)?;
+            let candidate = surfaces::python_surface(Path::new(candidate_path), bindings)?;
+            let decision = decide(
                 flags.required("--current")?,
-                &published,
-                &candidate,
+                (published_path, &published),
+                (candidate_path, &candidate),
                 flags.switch("--breaking"),
             )?;
             let mut fields = decision_fields(&decision);
@@ -229,6 +252,43 @@ fn run(arguments: &[String]) -> Result<(), Declared> {
                     ("older", json!(older)),
                     ("newer", json!(newer)),
                     ("is_newer", json!(is_newer)),
+                ],
+                global_json || flags.switch("--json"),
+            );
+            Ok(())
+        }
+        "errors" => {
+            let (verb, rest) = rest.split_first().ok_or_else(|| {
+                refuse(&AUTOVERSION, &COMMAND_REFUSED, "the following argument is required: errors check")
+            })?;
+            if verb != "check" {
+                return Err(refuse(&AUTOVERSION, &COMMAND_REFUSED, format!("invalid choice: errors {verb}")));
+            }
+            let flags = Flags::parse(rest, &["--root"], &["--json"])?;
+            let checkout = flags.required("--root")?;
+            // A path that is no readable folder would read as a checkout
+            // holding no test at all, one problem per cause: name it instead.
+            std::fs::read_dir(checkout)
+                .map_err(|error| refuse(&ERRORS, &CHECKOUT_UNREADABLE, format!("{checkout}: {error}")))?;
+            let problems = errors::check::problems(Path::new(checkout));
+            let causes: usize = OPERATIONS.iter().map(|operation| operation.causes.len()).sum();
+            if !problems.is_empty() {
+                return Err(refuse(
+                    &ERRORS,
+                    &STANDARD_UNMET,
+                    format!(
+                        "the catalogue is below the error standard with the tests under {checkout}: {} problem(s) among the {causes} cause(s) of {} functionalities: {}",
+                        problems.len(),
+                        OPERATIONS.len(),
+                        problems.join("; ")
+                    ),
+                ));
+            }
+            emit(
+                vec![
+                    ("functionalities", json!(OPERATIONS.len())),
+                    ("causes", json!(causes)),
+                    ("problems", json!(problems)),
                 ],
                 global_json || flags.switch("--json"),
             );

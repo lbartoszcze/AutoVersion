@@ -182,7 +182,8 @@ fn surface<'a>(names: &'a [String], side: &str) -> Result<BTreeSet<&'a str>, Rul
     if collected.is_empty() {
         return Err(RuleError::EmptySurface(format!(
             "the {side} surface is empty, which is far more likely to be a broken extractor \
-             than a product that promises nothing"
+             than a product that promises nothing; correct the surface extraction so it lists \
+             the product's public names"
         )));
     }
     Ok(collected)
