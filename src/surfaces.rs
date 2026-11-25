@@ -61,8 +61,11 @@ impl std::error::Error for SurfaceError {}
 
 fn parse(path: &Path) -> Result<(String, Tree), SurfaceError> {
     let source = std::fs::read_to_string(path)
-        .map_err(|error| SurfaceError::new(SurfaceRefusal::Unreadable, format!("{}: {error}", path.display())))?;
-    // The grammar is compiled in, and Cargo.lock pins it to the tree-sitter
+        .map_err(|error| SurfaceError::new(SurfaceRefusal::Unreadable, format!(
+            "{}: {error}; name the package's __init__.py, or the module that holds its public names, by a path that exists and this user can read",
+            path.display()
+        )))?;
+    // The grammar is compiled in, and pakiety.json plans it at the tree-sitter
     // runtime whose ABI range holds it, so loading it fails for no input; a
     // parser with a language, no timeout and no cancellation always returns a
     // tree. Neither is a refusal a caller could act on, and every surface this
@@ -307,15 +310,20 @@ pub fn python_declared(path: &Path) -> Result<Vec<String>, SurfaceError> {
 /// The surface the caller names: the module's `__all__`, or with
 /// `module_bindings` its public module-level bindings. Never one after the
 /// other: a tree without `__all__` is refused rather than read by another
-/// rule than the tree it is compared with.
+/// rule than the tree it is compared with. A refusal of `__all__` itself
+/// offers the module bindings; a file that cannot be read or parsed is
+/// refused by both, so it offers nothing more.
 pub fn python_surface(path: &Path, module_bindings: bool) -> Result<Vec<String>, SurfaceError> {
     if module_bindings {
         return python_declared(path);
     }
-    python_all(path).map_err(|error| SurfaceError {
-        message: format!(
-            "{error}; name the module bindings as the surface with --module-bindings if that is what the package promises"
-        ),
-        ..error
+    python_all(path).map_err(|error| match error.refusal {
+        SurfaceRefusal::Unreadable | SurfaceRefusal::Unparseable => error,
+        _ => SurfaceError {
+            message: format!(
+                "{error}; name the module bindings as the surface with --module-bindings if that is what the package promises"
+            ),
+            ..error
+        },
     })
 }

@@ -1,0 +1,1726 @@
+{
+  "format": "kompilator/pakiety 1",
+  "packages": [
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "default": [
+          "std",
+          "perf-literal"
+        ],
+        "logging": [
+          "dep:log"
+        ],
+        "perf-literal": [
+          "dep:memchr"
+        ],
+        "std": [
+          "memchr?/std"
+        ]
+      },
+      "id": "aho-corasick 1.1.5",
+      "lib": {
+        "crate": "aho_corasick",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "Andrew Gallant <jamslam@gmail.com>",
+        "description": "Fast multiple substring searching.",
+        "homepage": "https://github.com/BurntSushi/aho-corasick",
+        "license": "Unlicense OR MIT",
+        "readme": "README.md",
+        "repository": "https://github.com/BurntSushi/aho-corasick",
+        "rust-version": "1.60.0"
+      },
+      "name": "aho-corasick",
+      "source": {
+        "checksum": "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "memchr",
+              "kind": "normal",
+              "package": "memchr 2.8.3",
+              "platform": null
+            }
+          ],
+          "features": [
+            "perf-literal",
+            "std"
+          ]
+        }
+      },
+      "version": "1.1.5"
+    },
+    {
+      "bins": [
+        {
+          "name": "autoversion",
+          "path": "src/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        }
+      ],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "cli": [
+          "surfaces",
+          "dep:wisent-errors"
+        ],
+        "default": [
+          "cli"
+        ],
+        "surfaces": [
+          "dep:tree-sitter",
+          "dep:tree-sitter-python"
+        ]
+      },
+      "id": "autoversion 0.0.0",
+      "lib": {
+        "crate": "autoversion",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": true,
+      "metadata": {
+        "description": "One versioning rule, shared by repositories that have nothing else in common",
+        "license": "MIT",
+        "repository": "https://github.com/lbartoszcze/AutoVersion"
+      },
+      "name": "autoversion",
+      "source": {
+        "path": "."
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "cli",
+          "path": "tests/cli/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "errors",
+          "path": "tests/errors/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "conformance",
+          "path": "tests/conformance/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "python",
+          "path": "tests/python/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "rule",
+          "path": "tests/rule/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        }
+      ],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "serde_json",
+              "kind": "normal",
+              "package": "serde_json 1.0.151",
+              "platform": null
+            },
+            {
+              "alias": "tree-sitter",
+              "kind": "normal",
+              "package": "tree-sitter 0.25.10",
+              "platform": null
+            },
+            {
+              "alias": "tree-sitter-python",
+              "kind": "normal",
+              "package": "tree-sitter-python 0.25.0",
+              "platform": null
+            },
+            {
+              "alias": "wisent-errors",
+              "kind": "normal",
+              "package": "wisent-errors 2.6.38",
+              "platform": null
+            }
+          ],
+          "features": [
+            "cli",
+            "default",
+            "surfaces"
+          ]
+        }
+      },
+      "version": "0.0.0"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "jobserver": [],
+        "parallel": [
+          "dep:jobserver",
+          "dep:libc"
+        ]
+      },
+      "id": "cc 1.5.1",
+      "lib": {
+        "crate": "cc",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "A build-time dependency for Cargo build scripts to assist in invoking the native\nC compiler to compile native C code into a static archive to be linked into Rust\ncode.\n",
+        "homepage": "https://github.com/rust-lang/cc-rs",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/rust-lang/cc-rs",
+        "rust-version": "1.65.0"
+      },
+      "name": "cc",
+      "source": {
+        "checksum": "f360145194ee8e21db5ee7f3fcd4fe52210864c75c985dae33218202c8bbe040",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "host": {
+          "dependencies": [
+            {
+              "alias": "find-msvc-tools",
+              "kind": "normal",
+              "package": "find-msvc-tools 0.1.14",
+              "platform": null
+            },
+            {
+              "alias": "shlex",
+              "kind": "normal",
+              "package": "shlex 2.0.1",
+              "platform": null
+            }
+          ],
+          "features": []
+        }
+      },
+      "version": "1.5.1"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2015",
+      "examples": [],
+      "features": {},
+      "id": "equivalent 1.0.2",
+      "lib": {
+        "crate": "equivalent",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2015",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "Traits for key comparison in maps.",
+        "license": "Apache-2.0 OR MIT",
+        "readme": "README.md",
+        "repository": "https://github.com/indexmap-rs/equivalent",
+        "rust-version": "1.6"
+      },
+      "name": "equivalent",
+      "source": {
+        "checksum": "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "1.0.2"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {},
+      "id": "find-msvc-tools 0.1.14",
+      "lib": {
+        "crate": "find_msvc_tools",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "Find windows-specific tools, read MSVC versions from the registry and from COM interfaces",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/rust-lang/cc-rs",
+        "rust-version": "1.65.0"
+      },
+      "name": "find-msvc-tools",
+      "source": {
+        "checksum": "aedcfb3409746eddb02b9e19ebda1c3394f759a152e48ee875a0844d1b955484",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "0.1.14"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {
+        "default": [
+          "default-hasher",
+          "inline-more",
+          "allocator-api2",
+          "equivalent",
+          "raw-entry"
+        ],
+        "default-hasher": [
+          "dep:foldhash"
+        ],
+        "inline-more": [],
+        "nightly": [
+          "foldhash?/nightly",
+          "bumpalo/allocator_api"
+        ],
+        "raw-entry": [],
+        "rustc-dep-of-std": [
+          "nightly",
+          "core",
+          "alloc",
+          "rustc-internal-api"
+        ],
+        "rustc-internal-api": [],
+        "serde": [
+          "dep:serde_core",
+          "dep:serde"
+        ]
+      },
+      "id": "hashbrown 0.17.1",
+      "lib": {
+        "crate": "hashbrown",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "A Rust port of Google's SwissTable hash map",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/rust-lang/hashbrown",
+        "rust-version": "1.85.0"
+      },
+      "name": "hashbrown",
+      "source": {
+        "checksum": "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a",
+        "registry": "crates.io"
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "equivalent_trait",
+          "path": "tests/equivalent_trait.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "hasher",
+          "path": "tests/hasher.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "hasher_unwind",
+          "path": "tests/hasher_unwind.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "rayon",
+          "path": "tests/rayon.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "serde",
+          "path": "tests/serde.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "set",
+          "path": "tests/set.rs",
+          "required_features": []
+        }
+      ],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "0.17.1"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {
+        "default": [
+          "std"
+        ],
+        "serde": [
+          "dep:serde_core",
+          "dep:serde"
+        ],
+        "std": [],
+        "test_debug": []
+      },
+      "id": "indexmap 2.14.2",
+      "lib": {
+        "crate": "indexmap",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "A hash table with consistent order and fast iteration.",
+        "license": "Apache-2.0 OR MIT",
+        "readme": "README.md",
+        "repository": "https://github.com/indexmap-rs/indexmap",
+        "rust-version": "1.85"
+      },
+      "name": "indexmap",
+      "source": {
+        "checksum": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",
+        "registry": "crates.io"
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "equivalent_trait",
+          "path": "tests/equivalent_trait.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "macros_full_path",
+          "path": "tests/macros_full_path.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "quick",
+          "path": "tests/quick.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "tests",
+          "path": "tests/tests.rs",
+          "required_features": []
+        }
+      ],
+      "units": {
+        "host": {
+          "dependencies": [
+            {
+              "alias": "equivalent",
+              "kind": "normal",
+              "package": "equivalent 1.0.2",
+              "platform": null
+            },
+            {
+              "alias": "hashbrown",
+              "kind": "normal",
+              "package": "hashbrown 0.17.1",
+              "platform": null
+            }
+          ],
+          "features": [
+            "default",
+            "std"
+          ]
+        }
+      },
+      "version": "2.14.2"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {},
+      "id": "itoa 1.0.18",
+      "lib": {
+        "crate": "itoa",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "David Tolnay <dtolnay@gmail.com>",
+        "description": "Fast integer primitive to string conversion",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/dtolnay/itoa",
+        "rust-version": "1.68"
+      },
+      "name": "itoa",
+      "source": {
+        "checksum": "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682",
+        "registry": "crates.io"
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "test",
+          "path": "tests/test.rs",
+          "required_features": []
+        }
+      ],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": []
+        },
+        "target": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "1.0.18"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "alloc": [],
+        "default": [
+          "std"
+        ],
+        "libc": [],
+        "logging": [
+          "dep:log"
+        ],
+        "rustc-dep-of-std": [
+          "core"
+        ],
+        "std": [
+          "alloc"
+        ],
+        "use_std": [
+          "std"
+        ]
+      },
+      "id": "memchr 2.8.3",
+      "lib": {
+        "crate": "memchr",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "Andrew Gallant <jamslam@gmail.com>:bluss",
+        "description": "Provides extremely fast (uses SIMD on x86_64, aarch64 and wasm32) routines for\n1, 2 or 3 byte search and single substring search.\n",
+        "homepage": "https://github.com/BurntSushi/memchr",
+        "license": "Unlicense OR MIT",
+        "readme": "README.md",
+        "repository": "https://github.com/BurntSushi/memchr",
+        "rust-version": "1.61"
+      },
+      "name": "memchr",
+      "source": {
+        "checksum": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": [
+            "alloc",
+            "std"
+          ]
+        },
+        "target": {
+          "dependencies": [],
+          "features": [
+            "alloc",
+            "std"
+          ]
+        }
+      },
+      "version": "2.8.3"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "default": [
+          "std",
+          "perf",
+          "unicode",
+          "regex-syntax/default"
+        ],
+        "logging": [
+          "aho-corasick?/logging",
+          "memchr?/logging",
+          "regex-automata/logging"
+        ],
+        "pattern": [],
+        "perf": [
+          "perf-cache",
+          "perf-dfa",
+          "perf-onepass",
+          "perf-backtrack",
+          "perf-inline",
+          "perf-literal"
+        ],
+        "perf-backtrack": [
+          "regex-automata/nfa-backtrack"
+        ],
+        "perf-cache": [],
+        "perf-dfa": [
+          "regex-automata/hybrid"
+        ],
+        "perf-dfa-full": [
+          "regex-automata/dfa-build",
+          "regex-automata/dfa-search"
+        ],
+        "perf-inline": [
+          "regex-automata/perf-inline"
+        ],
+        "perf-literal": [
+          "dep:aho-corasick",
+          "dep:memchr",
+          "regex-automata/perf-literal"
+        ],
+        "perf-onepass": [
+          "regex-automata/dfa-onepass"
+        ],
+        "std": [
+          "aho-corasick?/std",
+          "memchr?/std",
+          "regex-automata/std",
+          "regex-syntax/std"
+        ],
+        "unicode": [
+          "unicode-age",
+          "unicode-bool",
+          "unicode-case",
+          "unicode-gencat",
+          "unicode-perl",
+          "unicode-script",
+          "unicode-segment",
+          "regex-automata/unicode",
+          "regex-syntax/unicode"
+        ],
+        "unicode-age": [
+          "regex-automata/unicode-age",
+          "regex-syntax/unicode-age"
+        ],
+        "unicode-bool": [
+          "regex-automata/unicode-bool",
+          "regex-syntax/unicode-bool"
+        ],
+        "unicode-case": [
+          "regex-automata/unicode-case",
+          "regex-syntax/unicode-case"
+        ],
+        "unicode-gencat": [
+          "regex-automata/unicode-gencat",
+          "regex-syntax/unicode-gencat"
+        ],
+        "unicode-perl": [
+          "regex-automata/unicode-perl",
+          "regex-automata/unicode-word-boundary",
+          "regex-syntax/unicode-perl"
+        ],
+        "unicode-script": [
+          "regex-automata/unicode-script",
+          "regex-syntax/unicode-script"
+        ],
+        "unicode-segment": [
+          "regex-automata/unicode-segment",
+          "regex-syntax/unicode-segment"
+        ],
+        "unstable": [
+          "pattern"
+        ],
+        "use_std": [
+          "std"
+        ]
+      },
+      "id": "regex 1.13.1",
+      "lib": {
+        "crate": "regex",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "The Rust Project Developers:Andrew Gallant <jamslam@gmail.com>",
+        "description": "An implementation of regular expressions for Rust. This implementation uses\nfinite automata and guarantees linear time matching on all inputs.\n",
+        "homepage": "https://github.com/rust-lang/regex",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/rust-lang/regex",
+        "rust-version": "1.65"
+      },
+      "name": "regex",
+      "source": {
+        "checksum": "f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d",
+        "registry": "crates.io"
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "integration",
+          "path": "tests/lib.rs",
+          "required_features": []
+        }
+      ],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "aho-corasick",
+              "kind": "normal",
+              "package": "aho-corasick 1.1.5",
+              "platform": null
+            },
+            {
+              "alias": "memchr",
+              "kind": "normal",
+              "package": "memchr 2.8.3",
+              "platform": null
+            },
+            {
+              "alias": "regex-automata",
+              "kind": "normal",
+              "package": "regex-automata 0.4.18",
+              "platform": null
+            },
+            {
+              "alias": "regex-syntax",
+              "kind": "normal",
+              "package": "regex-syntax 0.8.11",
+              "platform": null
+            }
+          ],
+          "features": [
+            "perf",
+            "perf-backtrack",
+            "perf-cache",
+            "perf-dfa",
+            "perf-inline",
+            "perf-literal",
+            "perf-onepass",
+            "std",
+            "unicode",
+            "unicode-age",
+            "unicode-bool",
+            "unicode-case",
+            "unicode-gencat",
+            "unicode-perl",
+            "unicode-script",
+            "unicode-segment"
+          ]
+        }
+      },
+      "version": "1.13.1"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "alloc": [],
+        "default": [
+          "std",
+          "syntax",
+          "perf",
+          "unicode",
+          "meta",
+          "nfa",
+          "dfa",
+          "hybrid"
+        ],
+        "dfa": [
+          "dfa-build",
+          "dfa-search",
+          "dfa-onepass"
+        ],
+        "dfa-build": [
+          "nfa-thompson",
+          "dfa-search"
+        ],
+        "dfa-onepass": [
+          "nfa-thompson"
+        ],
+        "dfa-search": [],
+        "hybrid": [
+          "alloc",
+          "nfa-thompson"
+        ],
+        "internal-instrument": [
+          "internal-instrument-pikevm"
+        ],
+        "internal-instrument-pikevm": [
+          "logging",
+          "std"
+        ],
+        "logging": [
+          "dep:log",
+          "aho-corasick?/logging",
+          "memchr?/logging"
+        ],
+        "meta": [
+          "syntax",
+          "nfa-pikevm"
+        ],
+        "nfa": [
+          "nfa-thompson",
+          "nfa-pikevm",
+          "nfa-backtrack"
+        ],
+        "nfa-backtrack": [
+          "nfa-thompson"
+        ],
+        "nfa-pikevm": [
+          "nfa-thompson"
+        ],
+        "nfa-thompson": [
+          "alloc"
+        ],
+        "perf": [
+          "perf-inline",
+          "perf-literal"
+        ],
+        "perf-inline": [],
+        "perf-literal": [
+          "perf-literal-substring",
+          "perf-literal-multisubstring"
+        ],
+        "perf-literal-multisubstring": [
+          "dep:aho-corasick"
+        ],
+        "perf-literal-substring": [
+          "aho-corasick?/perf-literal",
+          "dep:memchr"
+        ],
+        "std": [
+          "regex-syntax?/std",
+          "memchr?/std",
+          "aho-corasick?/std",
+          "alloc"
+        ],
+        "syntax": [
+          "dep:regex-syntax",
+          "alloc"
+        ],
+        "unicode": [
+          "unicode-age",
+          "unicode-bool",
+          "unicode-case",
+          "unicode-gencat",
+          "unicode-perl",
+          "unicode-script",
+          "unicode-segment",
+          "unicode-word-boundary",
+          "regex-syntax?/unicode"
+        ],
+        "unicode-age": [
+          "regex-syntax?/unicode-age"
+        ],
+        "unicode-bool": [
+          "regex-syntax?/unicode-bool"
+        ],
+        "unicode-case": [
+          "regex-syntax?/unicode-case"
+        ],
+        "unicode-gencat": [
+          "regex-syntax?/unicode-gencat"
+        ],
+        "unicode-perl": [
+          "regex-syntax?/unicode-perl"
+        ],
+        "unicode-script": [
+          "regex-syntax?/unicode-script"
+        ],
+        "unicode-segment": [
+          "regex-syntax?/unicode-segment"
+        ],
+        "unicode-word-boundary": []
+      },
+      "id": "regex-automata 0.4.18",
+      "lib": {
+        "crate": "regex_automata",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "The Rust Project Developers:Andrew Gallant <jamslam@gmail.com>",
+        "description": "Automata construction and matching using regular expressions.",
+        "homepage": "https://github.com/rust-lang/regex/tree/master/regex-automata",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/rust-lang/regex",
+        "rust-version": "1.65"
+      },
+      "name": "regex-automata",
+      "source": {
+        "checksum": "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2",
+        "registry": "crates.io"
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "integration",
+          "path": "tests/lib.rs",
+          "required_features": []
+        }
+      ],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "aho-corasick",
+              "kind": "normal",
+              "package": "aho-corasick 1.1.5",
+              "platform": null
+            },
+            {
+              "alias": "memchr",
+              "kind": "normal",
+              "package": "memchr 2.8.3",
+              "platform": null
+            },
+            {
+              "alias": "regex-syntax",
+              "kind": "normal",
+              "package": "regex-syntax 0.8.11",
+              "platform": null
+            }
+          ],
+          "features": [
+            "alloc",
+            "dfa-onepass",
+            "hybrid",
+            "meta",
+            "nfa-backtrack",
+            "nfa-pikevm",
+            "nfa-thompson",
+            "perf-inline",
+            "perf-literal",
+            "perf-literal-multisubstring",
+            "perf-literal-substring",
+            "std",
+            "syntax",
+            "unicode",
+            "unicode-age",
+            "unicode-bool",
+            "unicode-case",
+            "unicode-gencat",
+            "unicode-perl",
+            "unicode-script",
+            "unicode-segment",
+            "unicode-word-boundary"
+          ]
+        }
+      },
+      "version": "0.4.18"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "arbitrary": [
+          "dep:arbitrary"
+        ],
+        "default": [
+          "std",
+          "unicode"
+        ],
+        "std": [],
+        "unicode": [
+          "unicode-age",
+          "unicode-bool",
+          "unicode-case",
+          "unicode-gencat",
+          "unicode-perl",
+          "unicode-script",
+          "unicode-segment"
+        ],
+        "unicode-age": [],
+        "unicode-bool": [],
+        "unicode-case": [],
+        "unicode-gencat": [],
+        "unicode-perl": [],
+        "unicode-script": [],
+        "unicode-segment": []
+      },
+      "id": "regex-syntax 0.8.11",
+      "lib": {
+        "crate": "regex_syntax",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "The Rust Project Developers:Andrew Gallant <jamslam@gmail.com>",
+        "description": "A regular expression parser.",
+        "homepage": "https://github.com/rust-lang/regex/tree/master/regex-syntax",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/rust-lang/regex",
+        "rust-version": "1.65"
+      },
+      "name": "regex-syntax",
+      "source": {
+        "checksum": "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [],
+          "features": [
+            "std",
+            "unicode",
+            "unicode-age",
+            "unicode-bool",
+            "unicode-case",
+            "unicode-gencat",
+            "unicode-perl",
+            "unicode-script",
+            "unicode-segment"
+          ]
+        }
+      },
+      "version": "0.8.11"
+    },
+    {
+      "bins": [],
+      "build_script": "build.rs",
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "alloc": [],
+        "default": [
+          "std",
+          "result"
+        ],
+        "rc": [],
+        "result": [],
+        "std": [],
+        "unstable": []
+      },
+      "id": "serde_core 1.0.229",
+      "lib": {
+        "crate": "serde_core",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "Erick Tryzelaar <erick.tryzelaar@gmail.com>:David Tolnay <dtolnay@gmail.com>",
+        "description": "Serde traits only, with no support for derive -- use the `serde` crate instead",
+        "homepage": "https://serde.rs",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/serde-rs/serde",
+        "rust-version": "1.56"
+      },
+      "name": "serde_core",
+      "source": {
+        "checksum": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": [
+            "std"
+          ]
+        },
+        "target": {
+          "dependencies": [],
+          "features": [
+            "std"
+          ]
+        }
+      },
+      "version": "1.0.229"
+    },
+    {
+      "bins": [],
+      "build_script": "build.rs",
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "alloc": [
+          "serde_core/alloc"
+        ],
+        "arbitrary_precision": [],
+        "default": [
+          "std"
+        ],
+        "float_roundtrip": [],
+        "preserve_order": [
+          "indexmap",
+          "std"
+        ],
+        "raw_value": [],
+        "std": [
+          "memchr/std",
+          "serde_core/std"
+        ],
+        "unbounded_depth": []
+      },
+      "id": "serde_json 1.0.151",
+      "lib": {
+        "crate": "serde_json",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "Erick Tryzelaar <erick.tryzelaar@gmail.com>:David Tolnay <dtolnay@gmail.com>",
+        "description": "A JSON serialization file format",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/serde-rs/json",
+        "rust-version": "1.71"
+      },
+      "name": "serde_json",
+      "source": {
+        "checksum": "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
+        "registry": "crates.io"
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "compiletest",
+          "path": "tests/compiletest.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "debug",
+          "path": "tests/debug.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "lexical",
+          "path": "tests/lexical.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "map",
+          "path": "tests/map.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "regression",
+          "path": "tests/regression.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "stream",
+          "path": "tests/stream.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "test",
+          "path": "tests/test.rs",
+          "required_features": []
+        }
+      ],
+      "units": {
+        "host": {
+          "dependencies": [
+            {
+              "alias": "indexmap",
+              "kind": "normal",
+              "package": "indexmap 2.14.2",
+              "platform": null
+            },
+            {
+              "alias": "itoa",
+              "kind": "normal",
+              "package": "itoa 1.0.18",
+              "platform": null
+            },
+            {
+              "alias": "memchr",
+              "kind": "normal",
+              "package": "memchr 2.8.3",
+              "platform": null
+            },
+            {
+              "alias": "serde_core",
+              "kind": "normal",
+              "package": "serde_core 1.0.229",
+              "platform": null
+            },
+            {
+              "alias": "zmij",
+              "kind": "normal",
+              "package": "zmij 1.0.23",
+              "platform": null
+            }
+          ],
+          "features": [
+            "default",
+            "indexmap",
+            "preserve_order",
+            "std"
+          ]
+        },
+        "target": {
+          "dependencies": [
+            {
+              "alias": "itoa",
+              "kind": "normal",
+              "package": "itoa 1.0.18",
+              "platform": null
+            },
+            {
+              "alias": "memchr",
+              "kind": "normal",
+              "package": "memchr 2.8.3",
+              "platform": null
+            },
+            {
+              "alias": "serde_core",
+              "kind": "normal",
+              "package": "serde_core 1.0.229",
+              "platform": null
+            },
+            {
+              "alias": "zmij",
+              "kind": "normal",
+              "package": "zmij 1.0.23",
+              "platform": null
+            }
+          ],
+          "features": [
+            "default",
+            "std"
+          ]
+        }
+      },
+      "version": "1.0.151"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2018",
+      "examples": [],
+      "features": {
+        "default": [
+          "std"
+        ],
+        "std": []
+      },
+      "id": "shlex 2.0.1",
+      "lib": {
+        "crate": "shlex",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2018",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "comex <comexk@gmail.com>:Fenhl <fenhl@fenhl.net>:Adrian Taylor <adetaylor@chromium.org>:Alex Touchet <alextouchet@outlook.com>:Daniel Parks <dp+git@oxidized.org>:Garrett Berg <googberg@gmail.com>",
+        "description": "Split a string into shell words, like Python's shlex.",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/comex/rust-shlex",
+        "rust-version": "1.46.0"
+      },
+      "name": "shlex",
+      "source": {
+        "checksum": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": [
+            "default",
+            "std"
+          ]
+        }
+      },
+      "version": "2.0.1"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "alloc": [],
+        "std": [
+          "alloc"
+        ]
+      },
+      "id": "streaming-iterator 0.1.9",
+      "lib": {
+        "crate": "streaming_iterator",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "Steven Fackler <sfackler@gmail.com>",
+        "description": "Streaming iterators",
+        "license": "MIT OR Apache-2.0",
+        "readme": "README.md",
+        "repository": "https://github.com/sfackler/streaming-iterator",
+        "rust-version": "1.56"
+      },
+      "name": "streaming-iterator",
+      "source": {
+        "checksum": "2b2231b7c3057d5e4ad0156fb3dc807d900806020c5ffa3ee6ff2c8c76fb8520",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "0.1.9"
+    },
+    {
+      "bins": [],
+      "build_script": "binding_rust/build.rs",
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "default": [
+          "std"
+        ],
+        "std": [
+          "regex/std",
+          "regex/perf",
+          "regex-syntax/unicode"
+        ],
+        "wasm": [
+          "std",
+          "wasmtime-c-api"
+        ]
+      },
+      "id": "tree-sitter 0.25.10",
+      "lib": {
+        "crate": "tree_sitter",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "binding_rust/lib.rs",
+        "proc_macro": false
+      },
+      "links": "tree-sitter",
+      "member": false,
+      "metadata": {
+        "authors": "Max Brunsfeld <maxbrunsfeld@gmail.com>:Amaan Qureshi <amaanq12@gmail.com>",
+        "description": "Rust bindings to the Tree-sitter parsing library",
+        "homepage": "https://tree-sitter.github.io/tree-sitter",
+        "license": "MIT",
+        "readme": "binding_rust/README.md",
+        "repository": "https://github.com/tree-sitter/tree-sitter",
+        "rust-version": "1.76"
+      },
+      "name": "tree-sitter",
+      "source": {
+        "checksum": "78f873475d258561b06f1c595d93308a7ed124d9977cb26b148c2084a4a3cc87",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "cc",
+              "kind": "build",
+              "package": "cc 1.5.1",
+              "platform": null
+            },
+            {
+              "alias": "regex",
+              "kind": "normal",
+              "package": "regex 1.13.1",
+              "platform": null
+            },
+            {
+              "alias": "regex-syntax",
+              "kind": "normal",
+              "package": "regex-syntax 0.8.11",
+              "platform": null
+            },
+            {
+              "alias": "serde_json",
+              "kind": "build",
+              "package": "serde_json 1.0.151",
+              "platform": null
+            },
+            {
+              "alias": "streaming-iterator",
+              "kind": "normal",
+              "package": "streaming-iterator 0.1.9",
+              "platform": null
+            },
+            {
+              "alias": "tree-sitter-language",
+              "kind": "normal",
+              "package": "tree-sitter-language 0.1.8",
+              "platform": null
+            }
+          ],
+          "features": [
+            "default",
+            "std"
+          ]
+        }
+      },
+      "version": "0.25.10"
+    },
+    {
+      "bins": [],
+      "build_script": "build.rs",
+      "edition": "2024",
+      "examples": [],
+      "features": {},
+      "id": "tree-sitter-language 0.1.8",
+      "lib": {
+        "crate": "tree_sitter_language",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/language.rs",
+        "proc_macro": false
+      },
+      "links": "tree-sitter-language",
+      "member": false,
+      "metadata": {
+        "authors": "Max Brunsfeld <maxbrunsfeld@gmail.com>:Amaan Qureshi <amaanq12@gmail.com>",
+        "description": "The tree-sitter Language type, used by the library and by language implementations",
+        "homepage": "https://tree-sitter.github.io/tree-sitter",
+        "license": "MIT",
+        "readme": "README.md",
+        "repository": "https://github.com/tree-sitter/tree-sitter",
+        "rust-version": "1.90"
+      },
+      "name": "tree-sitter-language",
+      "source": {
+        "checksum": "ca0d1bf6fdd806e43ae5198f82f527056d359def39e54e67a0f478ac09dac081",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "0.1.8"
+    },
+    {
+      "bins": [],
+      "build_script": "bindings/rust/build.rs",
+      "edition": "2021",
+      "examples": [],
+      "features": {},
+      "id": "tree-sitter-python 0.25.0",
+      "lib": {
+        "crate": "tree_sitter_python",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "bindings/rust/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "Max Brunsfeld <maxbrunsfeld@gmail.com>:Amaan Qureshi <amaanq12@gmail.com>",
+        "description": "Python grammar for tree-sitter",
+        "license": "MIT",
+        "readme": "README.md",
+        "repository": "https://github.com/tree-sitter/tree-sitter-python"
+      },
+      "name": "tree-sitter-python",
+      "source": {
+        "checksum": "6bf85fd39652e740bf60f46f4cda9492c3a9ad75880575bf14960f775cb74a1c",
+        "registry": "crates.io"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "cc",
+              "kind": "build",
+              "package": "cc 1.5.1",
+              "platform": null
+            },
+            {
+              "alias": "tree-sitter-language",
+              "kind": "normal",
+              "package": "tree-sitter-language 0.1.8",
+              "platform": null
+            }
+          ],
+          "features": []
+        }
+      },
+      "version": "0.25.0"
+    },
+    {
+      "id": "wisent-errors 2.6.38",
+      "name": "wisent-errors",
+      "source": {
+        "dir": "rust",
+        "git": "https://github.com/wisent-ai/wisent-errors"
+      },
+      "version": "2.6.38"
+    },
+    {
+      "bins": [],
+      "build_script": "build.rs",
+      "edition": "2021",
+      "examples": [],
+      "features": {},
+      "id": "zmij 1.0.23",
+      "lib": {
+        "crate": "zmij",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "authors": "David Tolnay <dtolnay@gmail.com>",
+        "description": "A double-to-string conversion algorithm based on Schubfach and xjb",
+        "license": "MIT",
+        "readme": "README.md",
+        "repository": "https://github.com/dtolnay/zmij",
+        "rust-version": "1.71"
+      },
+      "name": "zmij",
+      "source": {
+        "checksum": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+        "registry": "crates.io"
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "exhaustive",
+          "path": "tests/exhaustive.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "ryu_comparison",
+          "path": "tests/ryu_comparison.rs",
+          "required_features": []
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "test",
+          "path": "tests/test.rs",
+          "required_features": []
+        }
+      ],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": []
+        },
+        "target": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "1.0.23"
+    }
+  ],
+  "profile": {}
+}

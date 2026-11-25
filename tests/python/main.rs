@@ -1,8 +1,22 @@
-//! `autoversion surface` and `autoversion check` reading Python packages of
-//! the case's own through the built binary: every name `__all__` and the
-//! module bindings yield, and every way a package's surface is refused, whole,
-//! with status 1 and nothing printed. `check` reports the module bindings it
-//! compared, takes a declared breaking change, and answers as lines.
+//! The program's `surface` and `check` reading Python packages of the case's
+//! own through the built binary, one story per command: `surface` refuses
+//! every module it cannot read without running it, by `__all__` and by the
+//! module bindings, then reads every literal form of `__all__` and the names
+//! the module bindings yield; `check` compares module bindings (a declared
+//! break, the answer as lines) and refuses each package, version and
+//! declared version it cannot decide on, an empty `__all__` named by its file.
+//! Refusals are whole, status 1 and nothing printed, each with the cause its
+//! envelope names. `surface` and `check` flag refusals, and `check` by
+//! `__all__`, are tests/cli/main.rs.
+//!
+//! The binary reads nothing but the Python files its argv names, and never
+//! imports or runs them: no HOME, no configuration, no environment, no Python
+//! interpreter. Each test writes them under its own folder in
+//! `CARGO_TARGET_TMPDIR`, the build's own temporary folder.
+
+#[macro_use]
+#[path = "../support/names.rs"]
+mod names;
 
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -12,52 +26,52 @@ const REFUSED: i32 = 1;
 const BINDINGS_HINT: &str = "; name the module bindings as the surface with --module-bindings if that is what the package promises";
 
 struct Case {
-    root: PathBuf,
+    folder: PathBuf,
 }
 
 impl Case {
     fn new(name: &str) -> Self {
-        let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("python-{name}"));
+        let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("python-{name}"));
         // failure: nothing to clear on a first run; a folder an earlier run left that cannot be removed holds only this case's files, each written over.
-        let _ = std::fs::remove_dir_all(&root);
-        std::fs::create_dir_all(&root).unwrap();
-        Self { root }
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).unwrap();
+        Self { folder }
     }
 
     fn file(&self, name: &str, body: &str) -> String {
-        let path = self.root.join(name);
+        let path = self.folder.join(name);
         std::fs::write(&path, body).unwrap();
         path.display().to_string()
     }
 }
 
-fn autoversion(args: &[&str]) -> Output {
-    std::process::Command::new(env!("CARGO_BIN_EXE_autoversion")).args(args).output().expect("the binary runs")
+fn program(args: &[&str]) -> Output {
+    std::process::Command::new(own_bin!()).args(args).output().expect("the binary runs")
 }
 
 fn answered(args: &[&str]) -> Value {
-    let output = autoversion(args);
+    let output = program(args);
     assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
     serde_json::from_slice(&output.stdout).unwrap()
 }
 
 /// The status and the refusal of a refused run, which printed nothing.
 fn refused(args: &[&str]) -> (Option<i32>, String) {
-    let output = autoversion(args);
+    let output = program(args);
     assert!(output.stdout.is_empty(), "{args:?} printed {}", String::from_utf8_lossy(&output.stdout));
     (output.status.code(), refusal(&output.stderr).0)
 }
 
 /// What a refusal printed on stderr: the sentence it has always printed, and
-/// the envelope on the line after it, which names an autoversion
-/// functionality, its code, the remedy and the declared cause.
+/// the envelope on the line after it, which names one of the program's
+/// functionalities, its code, the remedy and the declared cause.
 fn refusal(stderr: &[u8]) -> (String, Value) {
     let text = String::from_utf8(stderr.to_vec()).unwrap();
     let Some((sentence, line)) = text.trim_end().rsplit_once('\n') else {
         panic!("no envelope follows the refusal: {text}");
     };
     let envelope: Value = serde_json::from_str(line).unwrap();
-    assert!(envelope["failure_point"].as_str().is_some_and(|point| point.starts_with("autoversion")), "{envelope}");
+    assert!(envelope["failure_point"].as_str().is_some_and(|point| point.starts_with(own_id!())), "{envelope}");
     assert!(envelope["error_code"].is_string() && envelope["remedy"].is_string() && envelope["context"]["cause"].is_string(), "{envelope}");
     (sentence.to_owned(), envelope)
 }
@@ -68,8 +82,8 @@ fn surface_cause(path: &str, bindings: bool) -> String {
     if bindings {
         args.push("--module-bindings");
     }
-    let envelope = refusal(&autoversion(&args).stderr).1;
-    assert_eq!(envelope["failure_point"], "autoversion.python", "{envelope}");
+    let envelope = refusal(&program(&args).stderr).1;
+    assert_eq!(envelope["failure_point"], concat!(own_id!(), ".python"), "{envelope}");
     envelope["context"]["cause"].as_str().unwrap().to_owned()
 }
 
@@ -84,21 +98,46 @@ fn surface_refused(path: &str, bindings: bool) -> (Option<i32>, String) {
 }
 
 #[test]
-fn surface_refuses_a_package_whose_all_it_cannot_read_without_running_it() {
-    let case = Case::new("all-refusals");
+fn surface_refuses_each_module_it_cannot_read_without_running_it_and_reads_its_all_or_its_bindings() {
+    let case = Case::new("surface");
     let refusal = |reason: String| (Some(REFUSED), format!("refused: {reason}{BINDINGS_HINT}"));
 
-    let missing = case.root.join("absent.py").display().to_string();
+    // A module that cannot be read or parsed is refused the same way by
+    // __all__ and by its bindings, so neither offers the other.
+    let missing = case.folder.join("absent.py").display().to_string();
     let cause = std::fs::read_to_string(&missing).unwrap_err();
-    assert_eq!(surface_refused(&missing, false), refusal(format!("{missing}: {cause}")));
-    assert_eq!(surface_cause(&missing, false), "module-unreadable");
-
-    let broken = case.file("broken.py", "__all__ = [\n");
-    assert_eq!(
-        surface_refused(&broken, false),
-        refusal(format!("{broken}: not parseable Python, so its names cannot be read; correct the syntax error `python -m py_compile` reports for it"))
+    let unreadable = (
+        Some(REFUSED),
+        format!("refused: {missing}: {cause}; name the package's __init__.py, or the module that holds its public names, by a path that exists and this user can read"),
     );
+    assert_eq!(surface_refused(&missing, false), unreadable);
+    assert_eq!(surface_cause(&missing, false), "module-unreadable");
+    assert_eq!(surface_refused(&missing, true), unreadable);
+    assert_eq!(surface_cause(&missing, true), "module-unreadable");
+
+    let unparseable = |path: &str| {
+        (Some(REFUSED), format!("refused: {path}: not parseable Python, so its names cannot be read; correct the syntax error `python -m py_compile` reports for it"))
+    };
+    let broken = case.file("broken.py", "__all__ = [\n");
+    assert_eq!(surface_refused(&broken, false), unparseable(&broken));
     assert_eq!(surface_cause(&broken, false), "module-unparseable");
+    let broken_definition = case.file("broken-definition.py", "def run(:\n");
+    assert_eq!(surface_refused(&broken_definition, true), unparseable(&broken_definition));
+    assert_eq!(surface_cause(&broken_definition, true), "module-unparseable");
+
+    let undeclared = case.file("undeclared.py", "def a():\n    pass\n");
+    assert_eq!(
+        surface_refused(&undeclared, false),
+        refusal(format!("{undeclared}: no __all__ found. A package without one has no declared public surface, so a release cannot be classified from it — declare __all__, or supply a surface the product extracts itself"))
+    );
+    assert_eq!(surface_cause(&undeclared, false), "all-missing");
+
+    let computed = case.file("computed.py", "__all__ = names()\n");
+    assert_eq!(
+        surface_refused(&computed, false),
+        refusal(format!("{computed}: __all__ is not a literal list, tuple or set, so its contents cannot be read without executing the module"))
+    );
+    assert_eq!(surface_cause(&computed, false), "all-not-literal");
 
     for (name, body) in [("appended.py", "__all__ = [\"a\"]\n__all__.append(\"b\")\n"), ("aliased.py", "__all__ = [\"a\"]\nnames = __all__\n"), ("deleted.py", "__all__ = [\"a\"]\ndel __all__\n")] {
         let path = case.file(name, body);
@@ -129,11 +168,14 @@ fn surface_refuses_a_package_whose_all_it_cannot_read_without_running_it() {
         );
         assert_eq!(surface_cause(&path, false), "entry-not-string", "{name}");
     }
-}
 
-#[test]
-fn surface_reads_every_form_of_a_literal_all() {
-    let case = Case::new("all-forms");
+    let private = case.file("private.py", "import os\n_cache = {}\n\ndef _helper():\n    pass\n");
+    assert_eq!(
+        surface_refused(&private, true),
+        (Some(REFUSED), format!("refused: {private}: no public names found, with or without __all__: every module-level definition, assignment and re-export begins with an underscore or is a plain import; declare __all__, or point at the module that holds the package's public names"))
+    );
+    assert_eq!(surface_cause(&private, true), "no-public-names");
+
     let set = case.file("set.py", "__all__ = {\"a\"}\n");
     assert_eq!(answered(&["surface", "--python-init", &set]), json!({"surface": ["a"]}));
     let bare = case.file("bare.py", "__all__ = \"a\", \"b\"  # the names\n");
@@ -142,11 +184,7 @@ fn surface_reads_every_form_of_a_literal_all() {
     assert_eq!(answered(&["surface", "--python-init", &commented, "--json"]), json!({"surface": ["a", "b"]}), "a comment is not an entry and a function body is not module scope");
     let reassigned = case.file("reassigned.py", "__all__ = [\"old\"]\n__all__ = [\"new\"]\n");
     assert_eq!(answered(&["surface", "--python-init", &reassigned]), json!({"surface": ["new"]}), "the last module-level assignment holds");
-}
 
-#[test]
-fn module_bindings_are_the_public_names_a_module_binds() {
-    let case = Case::new("bindings");
     let module = case.file(
         "module.py",
         "from pkg import helper as public_helper, _private\nimport json\n\n@decorated\nclass Engine:\n    inner = 1\n\nFIRST = SECOND = 2\n\ndef run():\n    nested = 3\n\n_hidden = 4\n",
@@ -156,32 +194,17 @@ fn module_bindings_are_the_public_names_a_module_binds() {
         json!({"surface": ["public_helper", "Engine", "FIRST", "SECOND", "run"], "source": "module bindings"}),
         "in source order, once each"
     );
-
-    let private = case.file("private.py", "import os\n_cache = {}\n\ndef _helper():\n    pass\n");
-    assert_eq!(
-        surface_refused(&private, true),
-        (Some(REFUSED), format!("refused: {private}: no public names found, with or without __all__: every module-level definition, assignment and re-export begins with an underscore or is a plain import; declare __all__, or point at the module that holds the package's public names"))
-    );
-    assert_eq!(surface_cause(&private, true), "no-public-names");
-    let missing = case.root.join("absent.py").display().to_string();
-    let cause = std::fs::read_to_string(&missing).unwrap_err();
-    assert_eq!(surface_refused(&missing, true), (Some(REFUSED), format!("refused: {missing}: {cause}")), "read by its bindings, the hint to read them is not offered");
-    let broken = case.file("broken.py", "def run(:\n");
-    assert_eq!(
-        surface_refused(&broken, true),
-        (Some(REFUSED), format!("refused: {broken}: not parseable Python, so its names cannot be read; correct the syntax error `python -m py_compile` reports for it"))
-    );
 }
 
 #[test]
-fn check_compares_module_bindings_takes_a_declared_break_and_answers_as_lines() {
+fn check_compares_module_bindings_or_refuses_each_package_and_version_it_cannot_decide_on() {
     let case = Case::new("check");
     let published = case.file("published.py", "def a():\n    pass\n\ndef b():\n    pass\n");
     let candidate = case.file("candidate.py", "def a():\n    pass\n\ndef b():\n    pass\n\ndef c():\n    pass\n");
     let check = |more: &[&str]| {
         let mut args = vec!["check", "--current", "1.2.3", "--published-init", published.as_str(), "--candidate-init", candidate.as_str()];
         args.extend(more);
-        autoversion(&args)
+        program(&args)
     };
 
     let bindings = check(&["--module-bindings", "--json"]);
@@ -214,4 +237,69 @@ fn check_compares_module_bindings_takes_a_declared_break_and_answers_as_lines() 
     assert_eq!(wrong.status.code(), Some(REFUSED));
     assert_eq!(String::from_utf8(wrong.stdout).unwrap(), "current: 1.2.3\nchange: additive\nnext: 1.3.0\nadded: c\nsurface: module bindings\n", "the decision is printed before the declared version is refused");
     assert_eq!(refusal(&wrong.stderr).0, "refused: the surface change requires 1.3.0, but the product declares 1.2.4");
+    let unversioned = check(&["--module-bindings", "--expect", "1.x"]);
+    assert_eq!(
+        (unversioned.status.code(), refusal(&unversioned.stderr).0),
+        (Some(REFUSED), "refused: the surface change requires 1.3.0, but the product declares 1.x".to_owned()),
+        "a declared version that is no version is never the one the change makes"
+    );
+
+    // Each package refused before anything is decided: nothing is printed.
+    let compare = |published: &str, candidate: &str, current: &str| {
+        let output = program(&["check", "--current", current, "--published-init", published, "--candidate-init", candidate, "--module-bindings"]);
+        assert!(output.stdout.is_empty(), "{}", String::from_utf8_lossy(&output.stdout));
+        let (sentence, envelope) = refusal(&output.stderr);
+        (output.status.code(), sentence, envelope["context"]["cause"].as_str().unwrap().to_owned())
+    };
+    let missing = case.folder.join("absent.py").display().to_string();
+    let cause = std::fs::read_to_string(&missing).unwrap_err();
+    let unreadable = format!("refused: {missing}: {cause}; name the package's __init__.py, or the module that holds its public names, by a path that exists and this user can read");
+    assert_eq!(compare(&missing, &candidate, "1.2.3"), (Some(REFUSED), unreadable.clone(), "module-unreadable".to_owned()));
+    assert_eq!(compare(&published, &missing, "1.2.3"), (Some(REFUSED), unreadable, "module-unreadable".to_owned()));
+    let broken = case.file("broken.py", "def c(:\n");
+    assert_eq!(
+        compare(&published, &broken, "1.2.3"),
+        (
+            Some(REFUSED),
+            format!("refused: {broken}: not parseable Python, so its names cannot be read; correct the syntax error `python -m py_compile` reports for it"),
+            "module-unparseable".to_owned()
+        )
+    );
+    let private = case.file("private.py", "_hidden = 1\n");
+    assert_eq!(
+        compare(&published, &private, "1.2.3"),
+        (
+            Some(REFUSED),
+            format!("refused: {private}: no public names found, with or without __all__: every module-level definition, assignment and re-export begins with an underscore or is a plain import; declare __all__, or point at the module that holds the package's public names"),
+            "no-public-names".to_owned()
+        )
+    );
+    assert_eq!(
+        compare(&published, &candidate, "v1"),
+        (Some(REFUSED), "refused: \"v1\" is not a major.minor.patch triple, so there is no slot to advance; name the next version explicitly".to_owned(), "not-a-triple".to_owned())
+    );
+    assert_eq!(
+        compare(&published, &candidate, "1.x.3"),
+        (
+            Some(REFUSED),
+            "refused: \"1.x.3\" is not numeric in every slot (slot \"x\" is not all digits), so advancing it would invent an ordering; name the next version explicitly".to_owned(),
+            "not-numeric".to_owned()
+        )
+    );
+
+    // An __all__ that holds no name is read, and the rule refuses the empty surface naming its file.
+    let declared_a = case.file("declared-a.py", "__all__ = [\"a\"]\n");
+    let emptied = case.file("emptied.py", "__all__ = []\n");
+    let output = program(&["check", "--current", "1.2.3", "--published-init", &declared_a, "--candidate-init", &emptied]);
+    assert!(output.stdout.is_empty(), "{}", String::from_utf8_lossy(&output.stdout));
+    let (sentence, envelope) = refusal(&output.stderr);
+    assert_eq!(
+        (output.status.code(), sentence, envelope["failure_point"].as_str(), envelope["context"]["cause"].as_str()),
+        (
+            Some(REFUSED),
+            format!("refused: {emptied}: the candidate surface is empty, which is far more likely to be a broken extractor than a product that promises nothing; correct the surface extraction so it lists the product's public names"),
+            Some(concat!(own_id!(), ".rule")),
+            Some("empty-surface")
+        )
+    );
 }

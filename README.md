@@ -81,7 +81,7 @@ Each language keeps a small implementation. The compiler cannot keep them honest
 across languages, so [`docs/FIXTURES.md`](docs/FIXTURES.md) does:
 
 ```sh
-kompilator test --manifest-path Cargo.toml --test conformance
+kompilator test --package-dir . --test conformance
 ```
 
 An implementation is a port when it reproduces every case. Adding a case is a
@@ -118,16 +118,17 @@ and the refusals that are correct outcomes rather than failures.
 install does not contain it — three adopting repositories reported that independently.
 `v0.1.0` is the Python implementation, installed with pip; `main` is the Rust one,
 built from a checkout of a tag that carries it with Stado's `kompilator build
---manifest-path Cargo.toml --release --bin autoversion --out .build/autoversion`
+--package-dir . --release --bin autoversion --out .build/autoversion`
 (no Cargo runs). The commands, flags, answers and exit
 codes are the same.
 
 ## Refusals
 
 Every refusal of `autoversion` is a cause `src/errors` declares for the
-functionality that refused. It prints the sentence it has always printed,
-`refused: <reason>` (or `autoversion: error: <reason>` and the usage for an
-invocation it refuses), then one line of JSON: the
+functionality that refused. It prints one sentence naming what failed, the
+file or value it observed and what fixes it, `refused: <reason>` (or
+`autoversion: error: <reason>` and the usage for an invocation it refuses),
+then one line of JSON: the
 [wisent-errors](https://github.com/wisent-ai/wisent-errors) envelope, with
 `failure_point` (the functionality), `error_code`, `retryable`, `detail`
 (what failed, why, and the sentence as observed), `remedy` and, under
@@ -139,15 +140,18 @@ every other. No cause is retryable: the same files give the same refusal.
 
 `autoversion.decide`, `autoversion.surface` and `autoversion.check` are made
 of the layers below and declare a cause of their own only where the tables
-say so; `src/errors/check.rs` holds the catalogue to the standard, and every
-cause names the test that provokes it (`tests/untested-causes.json` would
-list one no local state can provoke, with why; it lists none).
+say so. Every cause names the test that provokes it
+(`tests/untested-causes.json` would list one no local state can provoke, with
+why; it lists none), and `autoversion errors check --root .` holds the whole
+catalogue to the wisent-errors standard, each cause's test looked up under the
+checkout: it answers with the functionalities and causes it held, or refuses
+listing every problem.
 
 ### `autoversion`: the command line
 
 | Cause | Code | Exit | What failed | Why | Remedy |
 |---|---|---|---|---|---|
-| `command-refused` | refused | 2 | reading the command autoversion is asked to run | no command was named, or the word in its place is not decide, check, surface or order | run `autoversion --help` and name one of the commands it lists: decide, check, surface or order |
+| `command-refused` | refused | 2 | reading the command autoversion is asked to run | no command was named, or the word in its place is not decide, check, surface, order or errors check | run `autoversion --help` and name one of the commands it lists: decide, check, surface, order or errors check |
 | `flag-unrecognized` | refused | 2 | reading the flags after the command | a flag the command does not take was given: each command reads only the flags its own usage line lists | drop the flag the refusal names, or give only the flags `autoversion --help` lists on the command's own line |
 | `flag-incomplete` | refused | 2 | reading the values the command's flags hold | a flag the command requires was left out, or a flag that takes a value was the last word, with no value after it | give the flag the refusal names, with its value, as the command's line in `autoversion --help` shows |
 
@@ -156,6 +160,13 @@ list one no local state can provoke, with why; it lists none).
 | Cause | Code | Exit | What failed | Why | Remedy |
 |---|---|---|---|---|---|
 | `expected-version-unmade` | refused | 1 | holding the version the product declares with --expect to the decision | the surface change requires another next version than the one the product declares; the decision printed on stdout names the version it requires | declare the version the decision names as next, or change the candidate package's public names (or pass --breaking) so the change makes the declared one |
+
+### `autoversion.errors`: the catalogue held to the standard
+
+| Cause | Code | Exit | What failed | Why | Remedy |
+|---|---|---|---|---|---|
+| `checkout-unreadable` | refused | 1 | listing the checkout --root names, whose tests the catalogue is held to | the system refused to list it: the path names no folder, a file, or a folder this user may not read | name the repository's checkout with --root, a folder that exists and this user can read, by a path from the directory autoversion runs in |
+| `standard-unmet` | refused | 1 | holding the catalogue src/errors declares to the error standard, with the tests under the checkout --root names | a declaration breaks a rule of wisent-errors, a cause names a test function its file does not declare, or tests/untested-causes.json lists an entry the catalogue does not back | fix each problem the refusal lists: write the test function a cause names, or list it in tests/untested-causes.json with why no local state provokes it, and remove an entry the catalogue does not back |
 
 ### `autoversion.document`: the surface documents `decide` compares
 

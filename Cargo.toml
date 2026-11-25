@@ -15,10 +15,18 @@ name = "autoversion"
 path = "src/main.rs"
 required-features = ["cli"]
 
-# Every command of the autoversion binary, driven as a person or a script runs it.
+# Every command of the autoversion binary, driven as a person or a script
+# runs it, with every flag refusal of each.
 [[test]]
 name = "cli"
 path = "tests/cli/main.rs"
+required-features = ["cli"]
+
+# `autoversion errors check`: the catalogue src/errors declares, held to the
+# wisent-errors standard on this checkout and on roots that break it.
+[[test]]
+name = "errors"
+path = "tests/errors/main.rs"
 required-features = ["cli"]
 
 # docs/FIXTURES.md, the contract between ports, held against the built binary.
@@ -33,7 +41,7 @@ name = "python"
 path = "tests/python/main.rs"
 required-features = ["cli"]
 
-# The rule's edges and every required flag through `autoversion decide` and the other commands.
+# The rule's edges through `autoversion decide`: every version and surface it cannot advance.
 [[test]]
 name = "rule"
 path = "tests/rule/main.rs"
@@ -55,5 +63,7 @@ serde_json = "1"
 tree-sitter = { version = "0.25", optional = true }
 tree-sitter-python = { version = "0.25", optional = true }
 # The fleet's failure envelope: every refusal of the binary is a cause
-# src/errors declares, printed on stderr after its sentence.
+# src/errors declares, printed on stderr after its sentence. Its main's
+# rust/Cargo.toml declares 1.0.0 whatever tag it carries, so a Cargo manifest
+# can ask no other; pakiety.json plans it at the 2.6.38 its tag names.
 wisent-errors = { git = "https://github.com/wisent-ai/wisent-errors", version = "1.0.0", optional = true }
