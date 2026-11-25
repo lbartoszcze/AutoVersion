@@ -1,22 +1,20 @@
-//! The rule's edges through the built `autoversion decide`: every slot that
-//! cannot advance (major, minor and patch, stable and under major 0), a slot
-//! that is empty or too large for a number, an empty candidate surface, and
-//! the answer asked with `--json` after the command. Then every flag a command
-//! requires, named when it is missing, and a switch another command does not
-//! take. Refusals are whole, with their status: 1 when the rule declined to
-//! invent an answer, 2 with the usage when the invocation is wrong.
+//! The rule's edges through the built `autoversion decide`, one story: every
+//! refusal kind in turn, each with the cause its envelope names: every slot that cannot
+//! advance (major, minor and patch, stable and under major 0), a slot that is
+//! empty or too large for a number, and an empty candidate surface beside the
+//! answer asked with `--json` after the command. Refusals are whole, with
+//! status 1: the rule declined to invent an answer. `decide`'s answers, its
+//! flag refusals and the documents it cannot read are tests/cli/main.rs.
+//!
+//! The binary reads nothing but the surface files its argv names: no HOME, no
+//! configuration, no environment. Each test writes them under its own folder
+//! in `CARGO_TARGET_TMPDIR`, inside the checkout's target/.
 
 use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::process::Output;
 
 const REFUSED: i32 = 1;
-const USAGE_STATUS: i32 = 2;
-const USAGE: &str = "usage:
-  autoversion [--json] decide --current VERSION --published-surface FILE --candidate-surface FILE [--breaking]
-  autoversion [--json] check --current VERSION --published-init FILE --candidate-init FILE [--expect VERSION] [--breaking] [--module-bindings]
-  autoversion surface --python-init FILE [--module-bindings]
-  autoversion [--json] order --older VERSION --newer VERSION";
 
 struct Case {
     root: PathBuf,
@@ -71,22 +69,18 @@ fn rule_cause(current: &str, published: &str, candidate: &str) -> String {
     envelope["context"]["cause"].as_str().unwrap().to_owned()
 }
 
-fn usage(reason: &str) -> (Option<i32>, String) {
-    (Some(USAGE_STATUS), format!("autoversion: error: {reason}\n{USAGE}"))
-}
-
 #[test]
-fn a_slot_at_the_largest_number_is_refused_rather_than_wrapped() {
-    let case = Case::new("exhausted");
+fn decide_refuses_each_version_and_surface_the_rule_cannot_advance_and_answers_a_set_of_names() {
+    let case = Case::new("rule");
     let ab = case.surface("ab.json", &["a", "b"]);
     let abc = case.surface("abc.json", &["a", "b", "c"]);
     let a = case.surface("a.json", &["a"]);
+
     let largest = u128::MAX;
     let exhausted = |version: String, slot: &str| {
         (Some(REFUSED), format!("refused: {version} cannot advance its {slot} slot: {largest} is the largest number a slot holds; name the next version explicitly"))
     };
     let decide = |current: &str, candidate: &str| refused(&["decide", "--current", current, "--published-surface", &ab, "--candidate-surface", candidate]);
-
     let major = format!("{largest}.0.0");
     assert_eq!(decide(&major, &a), exhausted(major.clone(), "major"), "a breaking change advances the major slot");
     let patch = format!("1.2.{largest}");
@@ -96,42 +90,30 @@ fn a_slot_at_the_largest_number_is_refused_rather_than_wrapped() {
     let unstable_patch = format!("0.4.{largest}");
     assert_eq!(decide(&unstable_patch, &abc), exhausted(unstable_patch.clone(), "patch"), "an additive change under major 0 advances the patch slot");
     assert_eq!(rule_cause(&major, &ab, &a), "slot-exhausted");
-}
 
-#[test]
-fn a_version_it_cannot_read_as_numbers_is_refused_naming_the_slot() {
-    let case = Case::new("numeric");
-    let ab = case.surface("ab.json", &["a", "b"]);
-    let decide = |current: &str| refused(&["decide", "--current", current, "--published-surface", &ab, "--candidate-surface", &ab]);
-    let refusal = |current: &str, cause: String| {
+    let numeric = |current: &str, cause: String| {
         (Some(REFUSED), format!("refused: {current:?} is not numeric in every slot ({cause}), so advancing it would invent an ordering; name the next version explicitly"))
     };
-
-    assert_eq!(decide("1..3"), refusal("1..3", "slot \"\" is not all digits".to_owned()));
+    assert_eq!(decide("1..3", &ab), numeric("1..3", "slot \"\" is not all digits".to_owned()));
     let too_large = "340282366920938463463374607431768211456";
     let error = too_large.parse::<u128>().unwrap_err();
     let current = format!("1.{too_large}.0");
-    assert_eq!(decide(&current), refusal(&current, format!("slot {too_large:?} holds no unsigned 128-bit number: {error}")));
+    assert_eq!(decide(&current, &ab), numeric(&current, format!("slot {too_large:?} holds no unsigned 128-bit number: {error}")));
     assert_eq!(
-        decide("1.2.3.4"),
+        decide("1.2.3.4", &ab),
         (Some(REFUSED), "refused: \"1.2.3.4\" is not a major.minor.patch triple, so there is no slot to advance; name the next version explicitly".to_owned())
     );
     assert_eq!(
-        decide("1.2.3+build"),
+        decide("1.2.3+build", &ab),
         (Some(REFUSED), "refused: \"1.2.3+build\" is not a canonical coordinate: expected a non-empty segment of alphanumerics, '.', '_' and '-', with no surrounding whitespace".to_owned())
     );
     for (current, cause) in [("1..3", "not-numeric"), ("1.2.3.4", "not-a-triple"), ("1.2.3+build", "not-canonical")] {
         assert_eq!(rule_cause(current, &ab, &ab), cause, "{current}");
     }
-}
 
-#[test]
-fn an_empty_candidate_surface_is_refused_and_json_may_follow_the_command() {
-    let case = Case::new("candidate");
-    let ab = case.surface("ab.json", &["a", "b"]);
     let empty = case.surface("empty.json", &[]);
     assert_eq!(
-        refused(&["decide", "--current", "1.2.3", "--published-surface", &ab, "--candidate-surface", &empty]),
+        decide("1.2.3", &empty),
         (Some(REFUSED), "refused: the candidate surface is empty, which is far more likely to be a broken extractor than a product that promises nothing".to_owned())
     );
     assert_eq!(rule_cause("1.2.3", &ab, &empty), "empty-surface");
@@ -146,33 +128,4 @@ fn an_empty_candidate_surface_is_refused_and_json_may_follow_the_command() {
     );
     let text = String::from_utf8(output.stdout).unwrap();
     assert!(text.starts_with("{\n  \"added\": [],\n  \"change\": \"internal\","), "keys sorted and indented: {text}");
-}
-
-#[test]
-fn every_required_flag_is_named_when_it_is_missing() {
-    let case = Case::new("required");
-    let ab = case.surface("ab.json", &["a", "b"]);
-    assert_eq!(refused(&["decide", "--current", "1.2.3", "--candidate-surface", &ab]), usage("the following argument is required: --published-surface"));
-    assert_eq!(refused(&["decide", "--current", "1.2.3", "--published-surface", &ab]), usage("the following argument is required: --candidate-surface"));
-    assert_eq!(refused(&["decide", "--published-surface", &ab, "--candidate-surface", &ab]), usage("the following argument is required: --current"));
-    assert_eq!(refused(&["decide", "--current"]), usage("--current needs a value"));
-    assert_eq!(refused(&["decide", "--module-bindings"]), usage("unrecognized argument: --module-bindings"));
-
-    let init = case.root.join("package.py");
-    std::fs::write(&init, "__all__ = [\"a\"]\n").unwrap();
-    let init = init.display().to_string();
-    assert_eq!(refused(&["check", "--current", "1.2.3", "--candidate-init", &init]), usage("the following argument is required: --published-init"));
-    assert_eq!(refused(&["check", "--current", "1.2.3", "--published-init", &init]), usage("the following argument is required: --candidate-init"));
-    assert_eq!(refused(&["check", "--published-init", &init, "--candidate-init", &init]), usage("the following argument is required: --current"));
-    assert_eq!(refused(&["check", "--expect"]), usage("--expect needs a value"));
-    assert_eq!(refused(&["check", "--published-surface", &ab]), usage("unrecognized argument: --published-surface"));
-
-    assert_eq!(refused(&["surface"]), usage("the following argument is required: --python-init"));
-    assert_eq!(refused(&["surface", "--python-init"]), usage("--python-init needs a value"));
-    assert_eq!(refused(&["surface", "--python-init", &init, "--breaking"]), usage("unrecognized argument: --breaking"));
-
-    assert_eq!(refused(&["order", "--newer", "1.2.3"]), usage("the following argument is required: --older"));
-    assert_eq!(refused(&["order", "--older", "1.2.3", "--newer", "1.2.4", "--breaking"]), usage("unrecognized argument: --breaking"));
-    assert_eq!(refused(&["--json"]), usage("the following argument is required: command"));
-    assert_eq!(refused(&["--json", "--json", "order"]), usage("invalid choice: --json"));
 }

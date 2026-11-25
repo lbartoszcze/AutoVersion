@@ -1,10 +1,12 @@
-//! The whole catalogue held to the error standard. A cause names the real
-//! test that provokes it: a function of that name in the file it names
-//! (`fn name(`). A test no local state can provoke is listed, with why, in
-//! `tests/untested-causes.json`, and the list is held to the catalogue as
-//! well: an entry for a cause nobody declares, for a test already written, or
-//! naming another test than the cause does is a problem, so the list cannot
-//! hide a test that was promised and never written.
+//! The whole catalogue held to the error standard, as `autoversion errors
+//! check --root DIR` runs it: tests/errors/main.rs drives that command on
+//! this checkout and on roots that break it. A cause names the real test
+//! that provokes it: a function of that name in the file it names
+//! (`fn name(`), under the root. A test no local state can provoke is listed,
+//! with why, in `tests/untested-causes.json`, and the list is held to the
+//! catalogue as well: an entry for a cause nobody declares, for a test
+//! already written, or naming another test than the cause does is a problem,
+//! so the list cannot hide a test that was promised and never written.
 
 use std::path::Path;
 
@@ -166,14 +168,5 @@ fn warned(root: &Path, operation: &Operation, warning: &Warning) -> Option<Strin
             warning.id,
             path.display()
         )),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn the_catalogue_meets_the_error_standard() {
-        let problems = super::problems(std::path::Path::new(env!("CARGO_MANIFEST_DIR")));
-        assert!(problems.is_empty(), "{}", problems.join("\n"));
     }
 }

@@ -17,16 +17,17 @@ use std::process::ExitCode;
 use serde_json::{json, Value};
 
 use autoversion::surfaces;
-use errors::commands::EXPECTED_VERSION_UNMADE;
+use errors::commands::{EXPECTED_VERSION_UNMADE, STANDARD_UNMET};
 use errors::document::{DOCUMENT_NOT_JSON, DOCUMENT_UNREADABLE, SURFACE_KEY_MISSING, SURFACE_NOT_NAMES};
 use errors::product::{COMMAND_REFUSED, FLAG_INCOMPLETE, FLAG_UNRECOGNIZED};
-use errors::{refuse, Declared, AUTOVERSION, CHECK, DOCUMENT};
+use errors::{refuse, Declared, AUTOVERSION, CHECK, DOCUMENT, ERRORS, OPERATIONS};
 
 const USAGE: &str = "usage:
   autoversion [--json] decide --current VERSION --published-surface FILE --candidate-surface FILE [--breaking]
   autoversion [--json] check --current VERSION --published-init FILE --candidate-init FILE [--expect VERSION] [--breaking] [--module-bindings]
   autoversion surface --python-init FILE [--module-bindings]
-  autoversion [--json] order --older VERSION --newer VERSION";
+  autoversion [--json] order --older VERSION --newer VERSION
+  autoversion [--json] errors check --root DIR";
 
 /// The flags after a subcommand: values by name, switches present or not.
 struct Flags {
@@ -229,6 +230,39 @@ fn run(arguments: &[String]) -> Result<(), Declared> {
                     ("older", json!(older)),
                     ("newer", json!(newer)),
                     ("is_newer", json!(is_newer)),
+                ],
+                global_json || flags.switch("--json"),
+            );
+            Ok(())
+        }
+        "errors" => {
+            let (verb, rest) = rest.split_first().ok_or_else(|| {
+                refuse(&AUTOVERSION, &COMMAND_REFUSED, "the following argument is required: errors check")
+            })?;
+            if verb != "check" {
+                return Err(refuse(&AUTOVERSION, &COMMAND_REFUSED, format!("invalid choice: errors {verb}")));
+            }
+            let flags = Flags::parse(rest, &["--root"], &["--json"])?;
+            let root = flags.required("--root")?;
+            let problems = errors::check::problems(Path::new(root));
+            let causes: usize = OPERATIONS.iter().map(|operation| operation.causes.len()).sum();
+            if !problems.is_empty() {
+                return Err(refuse(
+                    &ERRORS,
+                    &STANDARD_UNMET,
+                    format!(
+                        "the catalogue is below the error standard with the tests under {root}: {} problem(s) among the {causes} cause(s) of {} functionalities: {}",
+                        problems.len(),
+                        OPERATIONS.len(),
+                        problems.join("; ")
+                    ),
+                ));
+            }
+            emit(
+                vec![
+                    ("functionalities", json!(OPERATIONS.len())),
+                    ("causes", json!(causes)),
+                    ("problems", json!(problems)),
                 ],
                 global_json || flags.switch("--json"),
             );
