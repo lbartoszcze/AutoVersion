@@ -11,6 +11,7 @@ repositories:
           - docs/SPEC.md
           - Cargo.toml
           - Cargo.lock
+          - pakiety.json
           - .probierz/autoversion/journeys/**
         journeys: [next-version]
 surfaces:

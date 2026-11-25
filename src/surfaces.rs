@@ -62,7 +62,7 @@ impl std::error::Error for SurfaceError {}
 fn parse(path: &Path) -> Result<(String, Tree), SurfaceError> {
     let source = std::fs::read_to_string(path)
         .map_err(|error| SurfaceError::new(SurfaceRefusal::Unreadable, format!("{}: {error}", path.display())))?;
-    // The grammar is compiled in, and Cargo.lock pins it to the tree-sitter
+    // The grammar is compiled in, and pakiety.json plans it at the tree-sitter
     // runtime whose ABI range holds it, so loading it fails for no input; a
     // parser with a language, no timeout and no cancellation always returns a
     // tree. Neither is a refusal a caller could act on, and every surface this
