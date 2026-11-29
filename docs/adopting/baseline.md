@@ -147,7 +147,7 @@ present, and fail if the control comes back empty. Four instances, all real:
   a property of a conversation that may not have happened. That example is real and
   mechanical: crates.io rejects a publish server-side, HTTP 400, when `description` is
   empty, or when `license` *and* `license-file` are both empty
-  (`rust-lang/crates.io`, `src/controllers/krate/publish.rs`). So "this crate is not
+  ([`publish.rs` in `rust-lang/crates.io`](https://github.com/rust-lang/crates.io/blob/main/src/controllers/krate/publish.rs)). So "this crate is not
   publishable as it stands" is decidable by reading `Cargo.toml`, with no request to
   anything — while no local packaging step runs the registry's server-side check, which is why
   the fact is invisible from a laptop and why a locally produced `<name>-<version>.crate`
