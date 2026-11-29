@@ -1,0 +1,334 @@
+{
+  "format": "kompilator/pakiety 1",
+  "packages": [
+    {
+      "bins": [
+        {
+          "name": "autoversion",
+          "path": "src/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        }
+      ],
+      "build_script": null,
+      "edition": "2021",
+      "examples": [],
+      "features": {
+        "cli": [
+          "surfaces",
+          "dep:wisent-errors"
+        ],
+        "default": [
+          "cli"
+        ],
+        "surfaces": [
+          "dep:tree-sitter",
+          "dep:tree-sitter-python"
+        ]
+      },
+      "id": "autoversion 0.0.0",
+      "lib": {
+        "crate": "autoversion",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2021",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": true,
+      "metadata": {
+        "description": "One versioning rule, shared by repositories that have nothing else in common",
+        "license": "MIT",
+        "repository": "https://github.com/lbartoszcze/AutoVersion"
+      },
+      "name": "autoversion",
+      "source": {
+        "path": "."
+      },
+      "tests": [
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "cli",
+          "path": "tests/cli/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "errors",
+          "path": "tests/errors/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "conformance",
+          "path": "tests/conformance/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "python",
+          "path": "tests/python/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        },
+        {
+          "harness": true,
+          "kind": "integration",
+          "name": "rule",
+          "path": "tests/rule/main.rs",
+          "required_features": [
+            "cli"
+          ]
+        }
+      ],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "tree_sitter",
+              "kind": "normal",
+              "package": "wisent-code 0.1.0",
+              "platform": null
+            },
+            {
+              "alias": "dane",
+              "kind": "normal",
+              "package": "wisent-data 0.1.0",
+              "platform": null
+            },
+            {
+              "alias": "wisent-errors",
+              "kind": "normal",
+              "package": "wisent-errors 2.6.38",
+              "platform": null
+            }
+          ],
+          "features": [
+            "cli",
+            "default",
+            "surfaces"
+          ]
+        }
+      },
+      "version": "0.0.0"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {},
+      "id": "wisent-code 0.1.0",
+      "lib": {
+        "crate": "wisent_code",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "Source files read into concrete syntax trees named as tree-sitter grammars name them (Bash, Python, JavaScript, TypeScript, TSX, Rust, Swift, YAML), and queried in tree-sitter query language"
+      },
+      "name": "wisent-code",
+      "source": {
+        "path": "../wisent-formats/code"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "tekst",
+              "kind": "normal",
+              "package": "wisent-text 0.1.0",
+              "platform": null
+            }
+          ],
+          "features": []
+        }
+      },
+      "version": "0.1.0"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {
+        "preserve_order": [],
+        "serde": [
+          "dep:serde"
+        ]
+      },
+      "id": "wisent-data 0.1.0",
+      "lib": {
+        "crate": "wisent_data",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "Records to and from documents: a value tree, JSON read and written, and the ToData and FromData traits records derive"
+      },
+      "name": "wisent-data",
+      "source": {
+        "path": "../wisent-formats/data"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "dane_makra",
+              "kind": "normal",
+              "package": "wisent-data-derive 0.1.0",
+              "platform": null
+            }
+          ],
+          "features": []
+        }
+      },
+      "version": "0.1.0"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {},
+      "id": "wisent-data-derive 0.1.0",
+      "lib": {
+        "crate": "wisent_data_derive",
+        "crate_types": [],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": true
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "The ToData and FromData derives of wisent-data"
+      },
+      "name": "wisent-data-derive",
+      "source": {
+        "path": "../wisent-formats/data/derive"
+      },
+      "tests": [],
+      "units": {
+        "host": {
+          "dependencies": [
+            {
+              "alias": "tokeny",
+              "kind": "normal",
+              "package": "wisent-derive-tokens 0.1.0",
+              "platform": null
+            }
+          ],
+          "features": []
+        }
+      },
+      "version": "0.1.0"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {},
+      "id": "wisent-derive-tokens 0.1.0",
+      "lib": {
+        "crate": "wisent_derive_tokens",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "A derive input read from its tokens without a parser crate, for the derives of wisent-args and wisent-data"
+      },
+      "name": "wisent-derive-tokens",
+      "source": {
+        "path": "../wisent-formats/derive-tokens"
+      },
+      "tests": [],
+      "units": {
+        "host": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "0.1.0"
+    },
+    {
+      "id": "wisent-errors 2.6.38",
+      "name": "wisent-errors",
+      "source": {
+        "dir": "rust",
+        "git": "https://github.com/wisent-ai/wisent-errors"
+      },
+      "version": "2.6.38"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {},
+      "id": "wisent-text 0.1.0",
+      "lib": {
+        "crate": "wisent_text",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "What Wisent programs do with text: patterns that find, capture, replace and split in linear time"
+      },
+      "name": "wisent-text",
+      "source": {
+        "path": "../wisent-formats/text"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "0.1.0"
+    }
+  ],
+  "profile": {}
+}

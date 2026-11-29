@@ -1,14 +1,16 @@
-//! The whole catalogue held to the error standard. A cause names the real
-//! test that provokes it: a function of that name in the file it names
-//! (`fn name(`). A test no local state can provoke is listed, with why, in
-//! `tests/untested-causes.json`, and the list is held to the catalogue as
-//! well: an entry for a cause nobody declares, for a test already written, or
-//! naming another test than the cause does is a problem, so the list cannot
-//! hide a test that was promised and never written.
+//! The whole catalogue held to the error standard, as `autoversion errors
+//! check --root DIR` runs it: tests/errors/main.rs drives that command on
+//! this checkout and on roots that break it. A cause names the real test
+//! that provokes it: a function of that name in the file it names
+//! (`fn name(`), under the root. A test no local state can provoke is listed,
+//! with why, in `tests/untested-causes.json`, and the list is held to the
+//! catalogue as well: an entry for a cause nobody declares, for a test
+//! already written, or naming another test than the cause does is a problem,
+//! so the list cannot hide a test that was promised and never written.
 
 use std::path::Path;
 
-use serde_json::Value;
+use dane::Value;
 use wisent_errors::{Operation, Warning};
 
 use super::OPERATIONS;
@@ -17,15 +19,43 @@ use super::OPERATIONS;
 pub const UNTESTED: &str = "tests/untested-causes.json";
 
 /// The fields every entry of [`UNTESTED`] holds, and no other.
-const FIELDS: &[&str] = &["operation", "cause", "test", "why"];
+const FIELDS: &[&str] = &["operation", "cause", "test", "why", "needs"];
 
-/// One cause whose test needs a state no local run provokes.
+/// One cause whose test needs a state no local run provokes, and what a
+/// test of it needs: the real component a test lacks, or none when only
+/// corrupted state, a hand edit, an OS or hardware fault or a defect of the
+/// program reaches it (wisent-errors, docs/maintaining/layout-and-checks.md,
+/// "Untested causes are debt").
 #[derive(Debug)]
 struct Untested {
     operation: String,
     cause: String,
     test: String,
     why: String,
+    needs: Option<String>,
+}
+
+/// The register of the verification debt the checkout's list holds: how
+/// many causes it lists, how many wait on a real component no test has yet
+/// (`open`), and each such component with the causes waiting on it, the one
+/// most waited on first.
+pub fn debt(root: &Path) -> Value {
+    let listed = untested(root, &mut Vec::new());
+    let mut waiting: std::collections::BTreeMap<&str, Vec<String>> = std::collections::BTreeMap::new();
+    for entry in &listed {
+        if let Some(needs) = &entry.needs {
+            waiting.entry(needs.as_str()).or_default().push(format!("{}.{}", entry.operation, entry.cause));
+        }
+    }
+    let mut needs: Vec<(&str, Vec<String>)> = waiting.into_iter().collect();
+    needs.sort_by(|one, other| other.1.len().cmp(&one.1.len()).then(one.0.cmp(other.0)));
+    let open: usize = needs.iter().map(|(_, causes)| causes.len()).sum();
+    dane::json!({
+        "list": UNTESTED,
+        "listed": listed.len(),
+        "open": open,
+        "needs": needs.iter().map(|(needs, causes)| dane::json!({"needs": needs, "causes": causes})).collect::<Vec<_>>(),
+    })
 }
 
 /// Everything that keeps the catalogue from meeting the standard: each
@@ -77,8 +107,8 @@ fn untested(root: &Path, problems: &mut Vec<String>) -> Vec<Untested> {
             return Vec::new();
         }
     };
-    let shape = || format!("{} is not a list of {{operation, cause, test, why}}", path.display());
-    let entries = match serde_json::from_str::<Value>(&text) {
+    let shape = || format!("{} is not a list of {{operation, cause, test, why, needs}}", path.display());
+    let entries = match dane::from_str::<Value>(&text) {
         Ok(Value::Array(entries)) => entries,
         Ok(other) => {
             problems.push(format!("{}: it holds {other}", shape()));
@@ -92,16 +122,23 @@ fn untested(root: &Path, problems: &mut Vec<String>) -> Vec<Untested> {
     let mut listed = Vec::new();
     for entry in entries {
         let field = |name: &str| entry.get(name).and_then(Value::as_str).map(str::to_owned);
-        // Only the four fields an entry holds: a misspelt key is refused, not ignored.
+        // Only the five fields an entry holds: a misspelt key is refused, not ignored.
         let only_fields = entry
             .as_object()
             .is_some_and(|object| object.keys().all(|key| FIELDS.contains(&key.as_str())));
-        match (field("operation"), field("cause"), field("test"), field("why"), only_fields) {
-            (Some(operation), Some(cause), Some(test), Some(why), true) => listed.push(Untested {
+        // `needs` is required: the component a test lacks as text, or null.
+        let needs = match entry.get("needs") {
+            Some(Value::Null) => Some(None),
+            Some(Value::String(component)) if !component.trim().is_empty() => Some(Some(component.clone())),
+            _ => None,
+        };
+        match (field("operation"), field("cause"), field("test"), field("why"), needs, only_fields) {
+            (Some(operation), Some(cause), Some(test), Some(why), Some(needs), true) => listed.push(Untested {
                 operation,
                 cause,
                 test,
                 why,
+                needs,
             }),
             _ => problems.push(format!("{}: an entry is {entry}", shape())),
         }
@@ -166,14 +203,5 @@ fn warned(root: &Path, operation: &Operation, warning: &Warning) -> Option<Strin
             warning.id,
             path.display()
         )),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn the_catalogue_meets_the_error_standard() {
-        let problems = super::problems(std::path::Path::new(env!("CARGO_MANIFEST_DIR")));
-        assert!(problems.is_empty(), "{}", problems.join("\n"));
     }
 }
