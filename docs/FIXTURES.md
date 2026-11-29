@@ -248,7 +248,7 @@ cases at all, because no command it exposes compares two versions.
 The Python port this repository held until it was rewritten in Rust reproduced **all
 twenty-five cases**, ordering included; the Rust port's built `autoversion` is held
 to every case, as `decide` and `order` answer them, by
-`kompilator test --manifest-path Cargo.toml --test conformance`.
+`kompilator test --package-dir . --test conformance`.
 
 ### The suite was then attacked, and one section did not survive
 
