@@ -49,7 +49,7 @@ const decide = (current, candidate, breaking = false) => {
 const removedName = released.surface[released.surface.length - 1];
 const same = surface('same', released.surface);
 const added = surface('added', [...released.surface, 'cmd:autoversion explain']);
-const removed = surface('removed', released.surface.slice(0, -1));
+const removed = surface('removed', released.surface.filter((name) => name !== removedName));
 
 const broken = [];
 const expect = (holds, sentence) => {
