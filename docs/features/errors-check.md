@@ -42,4 +42,4 @@ The caller chooses the checkout (`--root`) and the output (`--json` or lines); t
 Nothing is logged; the answer is the output. A held catalogue prints the counts and the untested debt; each problem is one line naming what failed (the cause and its file and test, the list and what it holds, the entry, or the file and its reading error) and what fixes it (write the test, or list it with why), under the refusal `standard-unmet`.
 
 ## Decisions
-- `absent-list-empty` [taken-by-session 01a2251a-c76d-7413-b3b4-83e0b9856de3 2026-11-29] An absent `tests/untested-causes.json` is read as an empty list, not refused. Why: a checkout whose every cause has its test written needs no list, and the code reads it so (`errors::check::untested`).
+- `absent-list-empty` [taken-by-session 2026-11-29] An absent `tests/untested-causes.json` is read as an empty list, not refused. Why: a checkout whose every cause has its test written needs no list, and the code reads it so (`errors::check::untested`).
