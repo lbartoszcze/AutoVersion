@@ -305,6 +305,48 @@
       "edition": "2024",
       "examples": [],
       "features": {},
+      "id": "wisent-os 0.1.0",
+      "lib": {
+        "crate": "wisent_os",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "What Wisent programs ask of macOS and Linux: home and data directories, the host name, mapped files, stop signals, process memory, random bytes, scratch files, the trash and file watching"
+      },
+      "name": "wisent-os",
+      "source": {
+        "dir": "os",
+        "git": "https://github.com/wisent-ai/wisent-formats"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "czas",
+              "kind": "normal",
+              "package": "wisent-time 0.1.0",
+              "platform": "cfg(target_os = \"linux\")"
+            }
+          ],
+          "features": []
+        }
+      },
+      "version": "0.1.0"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {},
       "id": "wisent-text 0.1.0",
       "lib": {
         "crate": "wisent_text",
@@ -329,6 +371,48 @@
       "units": {
         "target": {
           "dependencies": [],
+          "features": []
+        }
+      },
+      "version": "0.1.0"
+    },
+    {
+      "bins": [],
+      "build_script": null,
+      "edition": "2024",
+      "examples": [],
+      "features": {},
+      "id": "wisent-time 0.1.0",
+      "lib": {
+        "crate": "wisent_time",
+        "crate_types": [
+          "lib"
+        ],
+        "edition": "2024",
+        "path": "src/lib.rs",
+        "proc_macro": false
+      },
+      "links": null,
+      "member": false,
+      "metadata": {
+        "description": "Wisent's dates, times, moments, zones (the IANA database carried) and periods"
+      },
+      "name": "wisent-time",
+      "source": {
+        "dir": "time",
+        "git": "https://github.com/wisent-ai/wisent-formats"
+      },
+      "tests": [],
+      "units": {
+        "target": {
+          "dependencies": [
+            {
+              "alias": "dane",
+              "kind": "normal",
+              "package": "wisent-data 0.1.0",
+              "platform": null
+            }
+          ],
           "features": []
         }
       },
