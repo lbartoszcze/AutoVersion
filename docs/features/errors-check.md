@@ -19,7 +19,9 @@ From `asked` to `answered` when `errors check --root DIR` runs (`errors::check::
 
 ## Class questions
 ### outcome-completeness
-Holding lists the one success and every problem the check reads: a test not written, a list out of shape, an entry the catalogue does not back, a file that cannot be read. A declaration that breaks a rule of wisent-errors is reported by the same refusal, `standard-unmet`, with the rule wisent-errors names. Left behind: nothing; the check writes no file and holds no lock.
+Holding lists the one success and every problem the check reads: a test not written, a list out of shape, an entry the catalogue does not back, a file that cannot be read. A declaration that breaks a rule of wisent-errors is reported by the same refusal, `standard-unmet`, with the rule wisent-errors names. Left behind: nothing; the check writes no file and holds no lock, so a process killed mid-way leaves nothing to remove.
+
+The other failure kinds of rule 4 do not arise, each for its reason: expiry, as the check waits on nothing and holds nothing that lapses; an unreachable participant, as its participants are the binary's own catalogue and files on the local disk, whose failure to read is `file-unreadable`; cancellation, as a killed or interrupted check printed no answer and changed nothing, and running it again is the whole recovery; a concurrent change, as each file is read once and the answer is about the files as read, so a checkout edited during the check is checked again by the next run, never half-written by this one; nothing left to act on, as the check acts on nothing.
 
 ### human-in-flow
 not applicable: no person is waited on; the caller is a developer's or a gate's command line.
