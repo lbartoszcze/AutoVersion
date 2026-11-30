@@ -1,13 +1,27 @@
-//! `autoversion surface` and `autoversion check` reading Python packages of
-//! the case's own through the built binary: every name `__all__` and the
-//! module bindings yield, and every way a package's surface is refused, whole,
-//! with status 1 and nothing printed. `check` reports the module bindings it
-//! compared, takes a declared breaking change, and answers as lines.
+//! The program's `surface` and `check` reading Python packages of
+//! the case's own through the built binary, one story per command: `surface`
+//! refuses every module it cannot read without running it, by `__all__` and
+//! by the module bindings, then reads every literal form of `__all__` and the
+//! names the module bindings yield; `check` compares module bindings (a
+//! declared break, the answer as lines, the declared version refused).
+//! Refusals are whole, status 1 and nothing printed, each with the cause its
+//! envelope names. `surface` and `check` flag refusals, and `check` by
+//! `__all__`, are tests/cli/main.rs.
+//!
+//! The binary reads nothing but the Python files its argv names, and never
+//! imports or runs them: no HOME, no configuration, no environment, no Python
+//! interpreter. Each test writes them under its own folder in
+//! `CARGO_TARGET_TMPDIR`, inside the checkout's target/.
 
-use serde_json::{Value, json};
+#[path = "../support/program.rs"]
+mod names;
+
+use dane::{Value, json};
 use std::path::PathBuf;
 use std::process::Output;
 
+// A refusal ends as a failure, as Bash declares it:
+// https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html
 const REFUSED: i32 = 1;
 const BINDINGS_HINT: &str = "; name the module bindings as the surface with --module-bindings if that is what the package promises";
 
@@ -31,33 +45,33 @@ impl Case {
     }
 }
 
-fn autoversion(args: &[&str]) -> Output {
-    std::process::Command::new(env!("CARGO_BIN_EXE_autoversion")).args(args).output().expect("the binary runs")
+fn run(args: &[&str]) -> Output {
+    std::process::Command::new(crate::own_bin!()).args(args).output().expect("the binary runs")
 }
 
 fn answered(args: &[&str]) -> Value {
-    let output = autoversion(args);
+    let output = run(args);
     assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
-    serde_json::from_slice(&output.stdout).unwrap()
+    dane::from_slice(&output.stdout).unwrap()
 }
 
 /// The status and the refusal of a refused run, which printed nothing.
 fn refused(args: &[&str]) -> (Option<i32>, String) {
-    let output = autoversion(args);
+    let output = run(args);
     assert!(output.stdout.is_empty(), "{args:?} printed {}", String::from_utf8_lossy(&output.stdout));
     (output.status.code(), refusal(&output.stderr).0)
 }
 
 /// What a refusal printed on stderr: the sentence it has always printed, and
-/// the envelope on the line after it, which names an autoversion
-/// functionality, its code, the remedy and the declared cause.
+/// the envelope on the line after it, which names a functionality of the
+/// program, its code, the remedy and the declared cause.
 fn refusal(stderr: &[u8]) -> (String, Value) {
     let text = String::from_utf8(stderr.to_vec()).unwrap();
     let Some((sentence, line)) = text.trim_end().rsplit_once('\n') else {
         panic!("no envelope follows the refusal: {text}");
     };
-    let envelope: Value = serde_json::from_str(line).unwrap();
-    assert!(envelope["failure_point"].as_str().is_some_and(|point| point.starts_with("autoversion")), "{envelope}");
+    let envelope: Value = dane::from_str(line).unwrap();
+    assert!(envelope["failure_point"].as_str().is_some_and(|point| point.starts_with(names::PROGRAM)), "{envelope}");
     assert!(envelope["error_code"].is_string() && envelope["remedy"].is_string() && envelope["context"]["cause"].is_string(), "{envelope}");
     (sentence.to_owned(), envelope)
 }
@@ -68,8 +82,8 @@ fn surface_cause(path: &str, bindings: bool) -> String {
     if bindings {
         args.push("--module-bindings");
     }
-    let envelope = refusal(&autoversion(&args).stderr).1;
-    assert_eq!(envelope["failure_point"], "autoversion.python", "{envelope}");
+    let envelope = refusal(&run(&args).stderr).1;
+    assert_eq!(envelope["failure_point"], concat!(crate::own_program!(), ".python"), "{envelope}");
     envelope["context"]["cause"].as_str().unwrap().to_owned()
 }
 
@@ -84,14 +98,15 @@ fn surface_refused(path: &str, bindings: bool) -> (Option<i32>, String) {
 }
 
 #[test]
-fn surface_refuses_a_package_whose_all_it_cannot_read_without_running_it() {
-    let case = Case::new("all-refusals");
+fn surface_refuses_each_module_it_cannot_read_without_running_it_and_reads_its_all_or_its_bindings() {
+    let case = Case::new("surface");
     let refusal = |reason: String| (Some(REFUSED), format!("refused: {reason}{BINDINGS_HINT}"));
 
     let missing = case.root.join("absent.py").display().to_string();
     let cause = std::fs::read_to_string(&missing).unwrap_err();
     assert_eq!(surface_refused(&missing, false), refusal(format!("{missing}: {cause}")));
     assert_eq!(surface_cause(&missing, false), "module-unreadable");
+    assert_eq!(surface_refused(&missing, true), (Some(REFUSED), format!("refused: {missing}: {cause}")), "read by its bindings, the hint to read them is not offered");
 
     let broken = case.file("broken.py", "__all__ = [\n");
     assert_eq!(
@@ -99,6 +114,11 @@ fn surface_refuses_a_package_whose_all_it_cannot_read_without_running_it() {
         refusal(format!("{broken}: not parseable Python, so its names cannot be read; correct the syntax error `python -m py_compile` reports for it"))
     );
     assert_eq!(surface_cause(&broken, false), "module-unparseable");
+    let broken_definition = case.file("broken-definition.py", "def run(:\n");
+    assert_eq!(
+        surface_refused(&broken_definition, true),
+        (Some(REFUSED), format!("refused: {broken_definition}: not parseable Python, so its names cannot be read; correct the syntax error `python -m py_compile` reports for it"))
+    );
 
     for (name, body) in [("appended.py", "__all__ = [\"a\"]\n__all__.append(\"b\")\n"), ("aliased.py", "__all__ = [\"a\"]\nnames = __all__\n"), ("deleted.py", "__all__ = [\"a\"]\ndel __all__\n")] {
         let path = case.file(name, body);
@@ -129,11 +149,14 @@ fn surface_refuses_a_package_whose_all_it_cannot_read_without_running_it() {
         );
         assert_eq!(surface_cause(&path, false), "entry-not-string", "{name}");
     }
-}
 
-#[test]
-fn surface_reads_every_form_of_a_literal_all() {
-    let case = Case::new("all-forms");
+    let private = case.file("private.py", "import os\n_cache = {}\n\ndef _helper():\n    pass\n");
+    assert_eq!(
+        surface_refused(&private, true),
+        (Some(REFUSED), format!("refused: {private}: no public names found, with or without __all__: every module-level definition, assignment and re-export begins with an underscore or is a plain import; declare __all__, or point at the module that holds the package's public names"))
+    );
+    assert_eq!(surface_cause(&private, true), "no-public-names");
+
     let set = case.file("set.py", "__all__ = {\"a\"}\n");
     assert_eq!(answered(&["surface", "--python-init", &set]), json!({"surface": ["a"]}));
     let bare = case.file("bare.py", "__all__ = \"a\", \"b\"  # the names\n");
@@ -142,11 +165,7 @@ fn surface_reads_every_form_of_a_literal_all() {
     assert_eq!(answered(&["surface", "--python-init", &commented, "--json"]), json!({"surface": ["a", "b"]}), "a comment is not an entry and a function body is not module scope");
     let reassigned = case.file("reassigned.py", "__all__ = [\"old\"]\n__all__ = [\"new\"]\n");
     assert_eq!(answered(&["surface", "--python-init", &reassigned]), json!({"surface": ["new"]}), "the last module-level assignment holds");
-}
 
-#[test]
-fn module_bindings_are_the_public_names_a_module_binds() {
-    let case = Case::new("bindings");
     let module = case.file(
         "module.py",
         "from pkg import helper as public_helper, _private\nimport json\n\n@decorated\nclass Engine:\n    inner = 1\n\nFIRST = SECOND = 2\n\ndef run():\n    nested = 3\n\n_hidden = 4\n",
@@ -155,21 +174,6 @@ fn module_bindings_are_the_public_names_a_module_binds() {
         answered(&["surface", "--python-init", &module, "--module-bindings"]),
         json!({"surface": ["public_helper", "Engine", "FIRST", "SECOND", "run"], "source": "module bindings"}),
         "in source order, once each"
-    );
-
-    let private = case.file("private.py", "import os\n_cache = {}\n\ndef _helper():\n    pass\n");
-    assert_eq!(
-        surface_refused(&private, true),
-        (Some(REFUSED), format!("refused: {private}: no public names found, with or without __all__: every module-level definition, assignment and re-export begins with an underscore or is a plain import; declare __all__, or point at the module that holds the package's public names"))
-    );
-    assert_eq!(surface_cause(&private, true), "no-public-names");
-    let missing = case.root.join("absent.py").display().to_string();
-    let cause = std::fs::read_to_string(&missing).unwrap_err();
-    assert_eq!(surface_refused(&missing, true), (Some(REFUSED), format!("refused: {missing}: {cause}")), "read by its bindings, the hint to read them is not offered");
-    let broken = case.file("broken.py", "def run(:\n");
-    assert_eq!(
-        surface_refused(&broken, true),
-        (Some(REFUSED), format!("refused: {broken}: not parseable Python, so its names cannot be read; correct the syntax error `python -m py_compile` reports for it"))
     );
 }
 
@@ -181,18 +185,18 @@ fn check_compares_module_bindings_takes_a_declared_break_and_answers_as_lines() 
     let check = |more: &[&str]| {
         let mut args = vec!["check", "--current", "1.2.3", "--published-init", published.as_str(), "--candidate-init", candidate.as_str()];
         args.extend(more);
-        autoversion(&args)
+        run(&args)
     };
 
     let bindings = check(&["--module-bindings", "--json"]);
     assert!(bindings.status.success(), "{}", String::from_utf8_lossy(&bindings.stderr));
     assert_eq!(
-        serde_json::from_slice::<Value>(&bindings.stdout).unwrap(),
+        dane::from_slice::<Value>(&bindings.stdout).unwrap(),
         json!({"current": "1.2.3", "change": "additive", "next": "1.3.0", "removed": [], "added": ["c"], "surface": "module bindings"})
     );
 
     let declared = check(&["--module-bindings", "--breaking", "--expect", "2.0.0"]);
-    assert_eq!(declared.status.code(), Some(0), "{}", String::from_utf8_lossy(&declared.stderr));
+    assert!(declared.status.success(), "{}", String::from_utf8_lossy(&declared.stderr));
     assert_eq!(
         String::from_utf8(declared.stdout).unwrap(),
         "current: 1.2.3\nchange: breaking\nnext: 2.0.0\nadded: c\nsurface: module bindings\n",

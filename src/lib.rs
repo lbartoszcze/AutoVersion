@@ -17,7 +17,7 @@ pub use order::{version_newer, version_tuple, Token};
 use std::collections::BTreeSet;
 use std::fmt;
 
-use serde_json::{json, Value};
+use dane::{json, Value};
 
 pub const BREAKING: &str = "breaking";
 pub const ADDITIVE: &str = "additive";
