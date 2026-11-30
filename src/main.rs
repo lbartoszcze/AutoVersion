@@ -14,19 +14,20 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
-use serde_json::{json, Value};
+use dane::{json, Value};
 
 use autoversion::surfaces;
-use errors::commands::EXPECTED_VERSION_UNMADE;
-use errors::document::{DOCUMENT_NOT_JSON, DOCUMENT_UNREADABLE, SURFACE_KEY_MISSING, SURFACE_NOT_NAMES};
+use errors::commands::{EXPECTED_VERSION_UNMADE, STANDARD_UNMET};
+use errors::layers::document::{DOCUMENT_NOT_JSON, DOCUMENT_UNREADABLE, SURFACE_KEY_MISSING, SURFACE_NOT_NAMES};
 use errors::product::{COMMAND_REFUSED, FLAG_INCOMPLETE, FLAG_UNRECOGNIZED};
-use errors::{refuse, Declared, AUTOVERSION, CHECK, DOCUMENT};
+use errors::{refuse, Declared, AUTOVERSION, CHECK, DOCUMENT, ERRORS, OPERATIONS};
 
 const USAGE: &str = "usage:
   autoversion [--json] decide --current VERSION --published-surface FILE --candidate-surface FILE [--breaking]
   autoversion [--json] check --current VERSION --published-init FILE --candidate-init FILE [--expect VERSION] [--breaking] [--module-bindings]
   autoversion surface --python-init FILE [--module-bindings]
-  autoversion [--json] order --older VERSION --newer VERSION";
+  autoversion [--json] order --older VERSION --newer VERSION
+  autoversion [--json] errors check --root DIR";
 
 /// The flags after a subcommand: values by name, switches present or not.
 struct Flags {
@@ -70,7 +71,7 @@ impl Flags {
 fn read_surface(path: &str) -> Result<Vec<String>, Declared> {
     let text = std::fs::read_to_string(path)
         .map_err(|error| refuse(&DOCUMENT, &DOCUMENT_UNREADABLE, format!("{path}: {error}")))?;
-    let document: Value = serde_json::from_str(&text)
+    let document: Value = dane::from_str(&text)
         .map_err(|error| refuse(&DOCUMENT, &DOCUMENT_NOT_JSON, format!("{path}: not JSON: {error}")))?;
     let names = document.get("surface").ok_or_else(|| {
         refuse(
@@ -95,7 +96,7 @@ fn read_surface(path: &str) -> Result<Vec<String>, Declared> {
 fn emit(payload: Vec<(&str, Value)>, as_json: bool) {
     if as_json {
         // serde_json's Map keeps its keys sorted, and `{:#}` indents it.
-        let object: serde_json::Map<String, Value> = payload
+        let object: dane::Map<String, Value> = payload
             .into_iter()
             .map(|(key, value)| (key.to_owned(), value))
             .collect();
@@ -207,7 +208,7 @@ fn run(arguments: &[String]) -> Result<(), Declared> {
             let names =
                 surfaces::python_surface(Path::new(flags.required("--python-init")?), bindings)?;
             // serde_json's Map keeps its keys sorted, as every JSON answer here is.
-            let mut document = serde_json::Map::new();
+            let mut document = dane::Map::new();
             document.insert("surface".to_string(), json!(names));
             if bindings {
                 document.insert("source".to_string(), json!("module bindings"));
@@ -229,6 +230,41 @@ fn run(arguments: &[String]) -> Result<(), Declared> {
                     ("older", json!(older)),
                     ("newer", json!(newer)),
                     ("is_newer", json!(is_newer)),
+                ],
+                global_json || flags.switch("--json"),
+            );
+            Ok(())
+        }
+        "errors" => {
+            let (verb, rest) = rest.split_first().ok_or_else(|| {
+                refuse(&AUTOVERSION, &COMMAND_REFUSED, "the following argument is required: errors check")
+            })?;
+            if verb != "check" {
+                return Err(refuse(&AUTOVERSION, &COMMAND_REFUSED, format!("invalid choice: errors {verb}")));
+            }
+            let flags = Flags::parse(rest, &["--root"], &["--json"])?;
+            let root = flags.required("--root")?;
+            let problems = errors::check::problems(Path::new(root));
+            let causes: usize = OPERATIONS.iter().map(|operation| operation.causes.len()).sum();
+            if !problems.is_empty() {
+                return Err(refuse(
+                    &ERRORS,
+                    &STANDARD_UNMET,
+                    format!(
+                        "the catalogue is below the error standard with the tests under {root}: {} problem(s) among the {causes} cause(s) of {} functionalities: {}",
+                        problems.len(),
+                        OPERATIONS.len(),
+                        problems.join("; ")
+                    ),
+                ));
+            }
+            emit(
+                vec![
+                    ("functionalities", json!(OPERATIONS.len())),
+                    ("causes", json!(causes)),
+                    ("problems", json!(problems)),
+                    // The register of what the untested list leaves unverified, on every passing run.
+                    ("untested_debt", errors::check::debt(Path::new(root))),
                 ],
                 global_json || flags.switch("--json"),
             );
