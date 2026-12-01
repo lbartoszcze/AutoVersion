@@ -9,8 +9,8 @@
 //! wisent-errors envelope as one JSON line.
 
 mod errors;
+mod flags;
 
-use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -19,7 +19,8 @@ use dane::{json, Value};
 use autoversion::surfaces;
 use errors::commands::{EXPECTED_VERSION_UNMADE, STANDARD_UNMET};
 use errors::layers::document::{DOCUMENT_NOT_JSON, DOCUMENT_UNREADABLE, SURFACE_KEY_MISSING, SURFACE_NOT_NAMES};
-use errors::product::{COMMAND_REFUSED, FLAG_INCOMPLETE, FLAG_UNRECOGNIZED};
+use errors::product::COMMAND_REFUSED;
+use flags::Flags;
 use errors::{refuse, Declared, AUTOVERSION, CHECK, DOCUMENT, ERRORS, OPERATIONS};
 
 const USAGE: &str = "usage:
@@ -28,45 +29,6 @@ const USAGE: &str = "usage:
   autoversion surface --python-init FILE [--module-bindings]
   autoversion [--json] order --older VERSION --newer VERSION
   autoversion [--json] errors check --root DIR";
-
-/// The flags after a subcommand: values by name, switches present or not.
-struct Flags {
-    values: BTreeMap<String, String>,
-    switches: Vec<String>,
-}
-
-impl Flags {
-    fn parse(words: &[String], valued: &[&str], switches: &[&str]) -> Result<Self, Declared> {
-        let mut flags = Flags {
-            values: BTreeMap::new(),
-            switches: Vec::new(),
-        };
-        let mut words = words.iter();
-        while let Some(word) = words.next() {
-            if valued.contains(&word.as_str()) {
-                let value = words.next().ok_or_else(|| {
-                    refuse(&AUTOVERSION, &FLAG_INCOMPLETE, format!("{word} needs a value"))
-                })?;
-                flags.values.insert(word.clone(), value.clone());
-            } else if switches.contains(&word.as_str()) {
-                flags.switches.push(word.clone());
-            } else {
-                return Err(refuse(&AUTOVERSION, &FLAG_UNRECOGNIZED, format!("unrecognized argument: {word}")));
-            }
-        }
-        Ok(flags)
-    }
-
-    fn required(&self, flag: &str) -> Result<&str, Declared> {
-        self.values.get(flag).map(String::as_str).ok_or_else(|| {
-            refuse(&AUTOVERSION, &FLAG_INCOMPLETE, format!("the following argument is required: {flag}"))
-        })
-    }
-
-    fn switch(&self, flag: &str) -> bool {
-        self.switches.iter().any(|present| present == flag)
-    }
-}
 
 fn read_surface(path: &str) -> Result<Vec<String>, Declared> {
     let text = std::fs::read_to_string(path)
@@ -193,8 +155,8 @@ fn run(arguments: &[String]) -> Result<(), Declared> {
             }
             emit(fields, global_json || flags.switch("--json"));
             let next = decision.next.to_string();
-            match flags.values.get("--expect") {
-                Some(expected) if *expected != next => Err(refuse(
+            match flags.value("--expect") {
+                Some(expected) if expected != next => Err(refuse(
                     &CHECK,
                     &EXPECTED_VERSION_UNMADE,
                     format!("the surface change requires {next}, but the product declares {expected}"),
@@ -289,12 +251,15 @@ fn main() -> ExitCode {
     status(refusal.exit_code())
 }
 
-/// The process status a refusal's exit code is: 1 or 2, each a byte.
+/// The process status a refusal's exit code is: 1 or 2, each a byte. A
+/// declared code past one byte is no process status; the command then says
+/// so on standard error and ends as a failure.
 fn status(code: i32) -> ExitCode {
     match u8::try_from(code) {
         Ok(code) => ExitCode::from(code),
-        // fallback: no declared status leaves a byte (they are 1 and 2); were
-        // one to, the command still ends as a failure.
-        Err(_) => ExitCode::FAILURE,
+        Err(error) => {
+            eprintln!("refused: the declared exit code {code} is no process status: {error}");
+            ExitCode::FAILURE
+        }
     }
 }

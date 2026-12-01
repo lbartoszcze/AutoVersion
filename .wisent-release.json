@@ -3,8 +3,8 @@
     "private-sources": {
       "extract": true,
       "mount": "private-sources",
-      "sha256": "676aa5449cdbd611b2b11b189ee6ef8fb23488e8fe679c6dcd3b819747782e7f",
-      "uri": "stado://sources/autoversion/dependencies/private-sources/sha256/676aa5449cdbd611b2b11b189ee6ef8fb23488e8fe679c6dcd3b819747782e7f/source.tar.gz"
+      "sha256": "1455cd3fe576cb0c84aa98a8046dea89575a2e50d4c0386fba94a2f6dbc87139",
+      "uri": "stado://sources/autoversion/dependencies/private-sources/sha256/1455cd3fe576cb0c84aa98a8046dea89575a2e50d4c0386fba94a2f6dbc87139/source.tar.gz"
     }
   },
   "product": "autoversion",
