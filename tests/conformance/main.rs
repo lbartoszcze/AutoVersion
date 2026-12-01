@@ -55,15 +55,18 @@ fn fixtures() -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/FIXTURES.md");
     // failure: a fixtures file that cannot be read fails the case, naming the path and the system's reason.
     let text = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{} cannot be read: {error}", path.display()));
-    // The first fenced block opens with its info string (`json`) on its own line.
-    // failure: a document with no fenced block fails the case, naming the path.
-    // fallback: a fence that is never closed holds the rest of the document.
-    let fenced = text
+    // The first fenced block opens with its info string (`json`) on its own
+    // line. A document with no fenced block, a block never closed, or one
+    // with no info-string line fails the case, naming the path.
+    let (_, opened) = text
         .split_once("```")
-        .map(|(_, rest)| rest.split_once("```").map_or(rest, |(block, _)| block))
         .unwrap_or_else(|| panic!("{} holds no fenced block", path.display()));
-    // fallback: a block with no info-string line is all body, so the whole block is read as JSON.
-    let body = fenced.split_once('\n').map_or(fenced, |(_, rest)| rest);
+    let (fenced, _) = opened
+        .split_once("```")
+        .unwrap_or_else(|| panic!("the first fenced block of {} is never closed", path.display()));
+    let (_, body) = fenced
+        .split_once('\n')
+        .unwrap_or_else(|| panic!("the first fenced block of {} has no info-string line", path.display()));
     // failure: a first block that is not JSON fails the case, naming the path and the parser's reason.
     dane::from_str(body).unwrap_or_else(|error| panic!("the first fenced block of {} is not JSON: {error}", path.display()))
 }

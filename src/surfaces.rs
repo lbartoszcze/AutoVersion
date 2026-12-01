@@ -13,7 +13,7 @@
 use std::fmt;
 use std::path::Path;
 
-use tree_sitter::{Node, Parser, Tree};
+use kod::{Node, Parser, Tree};
 
 mod python;
 
@@ -73,7 +73,7 @@ fn parse(path: &Path) -> Result<(String, Tree), SurfaceError> {
     // binary reads passes through both.
     let mut parser = Parser::new();
     parser
-        .set_language(&tree_sitter::python::LANGUAGE.into())
+        .set_language(&kod::python::LANGUAGE.into())
         .expect("the compiled-in Python grammar matches the pinned tree-sitter ABI");
     let tree = parser
         .parse(&source, None)
