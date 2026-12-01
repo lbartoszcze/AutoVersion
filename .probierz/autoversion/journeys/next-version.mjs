@@ -35,15 +35,12 @@ const surface = (name, names) => {
   return path;
 };
 const published = surface('published', released.surface);
+/// The decision AutoVersion printed, or its refusal: an answer is JSON on
+/// stdout with status 0; a refusal prints on stderr and exits otherwise.
 const decide = (current, candidate, breaking = false) => {
   const result = spawnSync(autoversion, ['--json', 'decide', '--current', current, '--published-surface', published, '--candidate-surface', candidate, ...(breaking ? ['--breaking'] : [])], { encoding: 'utf8' });
-  let json = {};
-  try {
-    json = JSON.parse(result.stdout);
-  } catch {
-    // a refusal prints on stderr
-  }
-  return { status: result.status, json, stderr: result.stderr };
+  const said = result.status === 0 ? JSON.stringify(JSON.parse(result.stdout)) : `a refusal (${result.status}): ${result.stderr.trim()}`;
+  return { status: result.status, json: result.status === 0 ? JSON.parse(result.stdout) : undefined, said };
 };
 
 const removedName = released.surface[released.surface.length - 1];
@@ -66,10 +63,10 @@ const cases = [
 ];
 for (const [current, candidate, breaking, change, next] of cases) {
   const answer = decide(current, candidate, breaking);
-  expect(answer.status === 0 && answer.json.change === change && answer.json.next === next, `${current} with the ${candidate.split('/').pop()} surface${breaking ? ' declared breaking' : ''} answered ${answer.json.change} ${answer.json.next}, not ${change} ${next}`);
+  expect(answer.status === 0 && answer.json.change === change && answer.json.next === next, `${current} with the ${candidate.split('/').pop()} surface${breaking ? ' declared breaking' : ''} answered ${answer.said}, not ${change} ${next}`);
 }
 const named = decide('0.1.0', removed);
-expect(JSON.stringify(named.json.removed ?? []).includes(removedName), `the breaking change did not name the removed ${removedName}`);
+expect(named.status === 0 && Array.isArray(named.json.removed) && named.json.removed.includes(removedName), `the breaking change did not name the removed ${removedName}: ${named.said}`);
 const invalid = decide('0.1', same);
 expect(invalid.status !== 0, 'a current version that is not three slots was not refused');
 
