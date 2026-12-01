@@ -42,8 +42,13 @@ struct Case {
 impl Case {
     fn new(name: &str) -> Self {
         let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("rule-{name}"));
-        // failure: nothing to clear on a first run; a folder an earlier run left that cannot be removed holds only this case's files, each written over.
-        let _ = std::fs::remove_dir_all(&root);
+        // Nothing to clear on a first run; a folder an earlier run left that
+        // cannot be cleared fails the case naming it.
+        match std::fs::remove_dir_all(&root) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => panic!("the folder an earlier run left at {} cannot be cleared: {error}", root.display()),
+        }
         std::fs::create_dir_all(&root).unwrap();
         Self { root }
     }

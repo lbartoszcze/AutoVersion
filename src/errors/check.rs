@@ -18,9 +18,6 @@ use super::OPERATIONS;
 /// Where the checkout lists the causes whose test cannot run locally.
 pub const UNTESTED: &str = "tests/untested-causes.json";
 
-/// The fields every entry of [`UNTESTED`] holds, and no other.
-const FIELDS: &[&str] = &["operation", "cause", "test", "why", "needs"];
-
 /// One cause whose test needs a state no local run provokes, and what a
 /// test of it needs: the real component a test lacks, or none when only
 /// corrupted state, a hand edit, an OS or hardware fault or a defect of the
@@ -121,18 +118,25 @@ fn untested(root: &Path, problems: &mut Vec<String>) -> Vec<Untested> {
     };
     let mut listed = Vec::new();
     for entry in entries {
-        let field = |name: &str| entry.get(name).and_then(Value::as_str).map(str::to_owned);
-        // Only the five fields an entry holds: a misspelt key is refused, not ignored.
-        let only_fields = entry
-            .as_object()
-            .is_some_and(|object| object.keys().all(|key| FIELDS.contains(&key.as_str())));
+        let shown = entry.to_string();
+        // Each field is taken out of the entry as it is read, so a key left
+        // over is one an entry does not hold: a misspelt key is refused, not
+        // ignored.
+        let Value::Object(mut rest) = entry else {
+            problems.push(format!("{}: an entry is {shown}", shape()));
+            continue;
+        };
+        let operation = taken_text(&mut rest, "operation");
+        let cause = taken_text(&mut rest, "cause");
+        let test = taken_text(&mut rest, "test");
+        let why = taken_text(&mut rest, "why");
         // `needs` is required: the component a test lacks as text, or null.
-        let needs = match entry.get("needs") {
+        let needs = match rest.remove("needs") {
             Some(Value::Null) => Some(None),
-            Some(Value::String(component)) if !component.trim().is_empty() => Some(Some(component.clone())),
+            Some(Value::String(component)) if !component.trim().is_empty() => Some(Some(component)),
             _ => None,
         };
-        match (field("operation"), field("cause"), field("test"), field("why"), needs, only_fields) {
+        match (operation, cause, test, why, needs, rest.is_empty()) {
             (Some(operation), Some(cause), Some(test), Some(why), Some(needs), true) => listed.push(Untested {
                 operation,
                 cause,
@@ -140,10 +144,19 @@ fn untested(root: &Path, problems: &mut Vec<String>) -> Vec<Untested> {
                 why,
                 needs,
             }),
-            _ => problems.push(format!("{}: an entry is {entry}", shape())),
+            _ => problems.push(format!("{}: an entry is {shown}", shape())),
         }
     }
     listed
+}
+
+/// The text field `name` taken out of an entry; none when it is absent or not
+/// text.
+fn taken_text(rest: &mut dane::Map, name: &str) -> Option<String> {
+    match rest.remove(name) {
+        Some(Value::String(text)) => Some(text),
+        _ => None,
+    }
 }
 
 /// Whether the file at `path` declares the test function `name`.
