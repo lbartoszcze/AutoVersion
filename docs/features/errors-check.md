@@ -1,7 +1,7 @@
 # The error catalogue held to the error standard
 
 ## Behaviour
-`autoversion errors check --root DIR` holds every functionality and cause the program declares (`src/errors`) to the wisent-errors standard, and checks each cause's test against the checkout at `DIR`. A cause names the real test that provokes it, a function of that name in the file it names. A test no local state can provoke is listed, with why, in `tests/untested-causes.json`, and that list is held to the catalogue too. The answer is the counts and the untested debt when nothing breaks, else every problem, each named. Written from `src/errors/check.rs` and `src/errors/commands.rs` as the code stood on 2026-11-29.
+`autoversion errors check --root DIR` holds every functionality and cause the program declares (`src/errors`) to the wisent-errors standard, and checks each cause's test against the checkout at `DIR`. A cause names the real test that provokes it, a function of that name in the file it names. A test no local state can provoke is listed, with why, in `tests/untested-causes.json`, and that list is held to the catalogue too. The answer is the counts and the untested debt when nothing breaks, else every problem, each named. Written from `src/errors/check.rs` and `src/errors/commands.rs`.
 
 ## Participants
 - the caller: a developer or a gate, naming the checkout with `--root`.
@@ -42,4 +42,4 @@ The caller chooses the checkout (`--root`) and the output (`--json` or lines); t
 Nothing is logged; the answer is the output. A held catalogue prints the counts and the untested debt; each problem is one line naming what failed (the cause and its file and test, the list and what it holds, the entry, or the file and its reading error) and what fixes it (write the test, or list it with why), under the refusal `standard-unmet`.
 
 ## Decisions
-- `absent-list-empty` [taken-by-session 01a2251a-c76d-7413-b3b4-83e0b9856de3 2026-11-29] An absent `tests/untested-causes.json` is read as an empty list, not refused. Why: a checkout whose every cause has its test written needs no list, and the code reads it so (`errors::check::untested`).
+- `absent-list-empty` [taken-by-session 2026-11-29] An absent `tests/untested-causes.json` is read as an empty list, not refused. Why: a checkout whose every cause has its test written needs no list, and the code reads it so (`errors::check::untested`).
