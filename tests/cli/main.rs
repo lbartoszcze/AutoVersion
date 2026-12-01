@@ -16,89 +16,10 @@
 
 #[path = "../support/program.rs"]
 mod names;
+mod harness;
 
 use dane::{Value, json};
-use std::path::PathBuf;
-use std::process::Output;
-
-// A refusal ends as a failure, as Bash declares it:
-// https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html
-const REFUSED: i32 = 1;
-// The usage refusal ends as incorrect usage, as Bash declares it:
-// https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html
-const USAGE_STATUS: i32 = 2;
-const USAGE: &str = concat!(
-    "usage:\n  ",
-    crate::own_program!(),
-    " [--json] decide --current VERSION --published-surface FILE --candidate-surface FILE [--breaking]\n  ",
-    crate::own_program!(),
-    " [--json] check --current VERSION --published-init FILE --candidate-init FILE [--expect VERSION] [--breaking] [--module-bindings]\n  ",
-    crate::own_program!(),
-    " surface --python-init FILE [--module-bindings]\n  ",
-    crate::own_program!(),
-    " [--json] order --older VERSION --newer VERSION\n  ",
-    crate::own_program!(),
-    " [--json] errors check --root DIR"
-);
-
-struct Case {
-    root: PathBuf,
-}
-
-impl Case {
-    fn new(name: &str) -> Self {
-        let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("cli-{name}"));
-        // failure: nothing to clear on a first run; a folder an earlier run left that cannot be removed holds only this case's files, each written over.
-        let _ = std::fs::remove_dir_all(&root);
-        std::fs::create_dir_all(&root).unwrap();
-        Self { root }
-    }
-
-    fn file(&self, name: &str, body: &str) -> String {
-        let path = self.root.join(name);
-        std::fs::write(&path, body).unwrap();
-        path.display().to_string()
-    }
-
-    fn surface(&self, name: &str, names: &[&str]) -> String {
-        self.file(name, &json!({"surface": names}).to_string())
-    }
-}
-
-fn run(args: &[&str]) -> Output {
-    std::process::Command::new(crate::own_bin!()).args(args).output().expect("the binary runs")
-}
-
-fn answered(args: &[&str]) -> Value {
-    let output = run(args);
-    assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
-    dane::from_slice(&output.stdout).unwrap()
-}
-
-/// The status and the refusal of a refused run, which printed nothing.
-fn refused(args: &[&str]) -> (Option<i32>, String) {
-    let output = run(args);
-    assert!(output.stdout.is_empty(), "{args:?} printed {}", String::from_utf8_lossy(&output.stdout));
-    (output.status.code(), refusal(&output.stderr).0)
-}
-
-/// What a refusal printed on stderr: the sentence it has always printed, and
-/// the envelope on the line after it, which names a functionality of the
-/// program, its code, the remedy and the declared cause.
-fn refusal(stderr: &[u8]) -> (String, Value) {
-    let text = String::from_utf8(stderr.to_vec()).unwrap();
-    let Some((sentence, line)) = text.trim_end().rsplit_once('\n') else {
-        panic!("no envelope follows the refusal: {text}");
-    };
-    let envelope: Value = dane::from_str(line).unwrap();
-    assert!(envelope["failure_point"].as_str().is_some_and(|point| point.starts_with(names::PROGRAM)), "{envelope}");
-    assert!(envelope["error_code"].is_string() && envelope["remedy"].is_string() && envelope["context"]["cause"].is_string(), "{envelope}");
-    (sentence.to_owned(), envelope)
-}
-
-fn usage(reason: &str) -> (Option<i32>, String) {
-    (Some(USAGE_STATUS), format!("{}: error: {reason}\n{USAGE}", names::PROGRAM))
-}
+use harness::{Case, REFUSED, USAGE, answered, refusal, refused, run, usage};
 
 #[test]
 fn decide_classifies_the_change_or_refuses_what_it_would_have_to_invent() {

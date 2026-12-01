@@ -289,12 +289,15 @@ fn main() -> ExitCode {
     status(refusal.exit_code())
 }
 
-/// The process status a refusal's exit code is: 1 or 2, each a byte.
+/// The process status a refusal's exit code is: 1 or 2, each a byte. A
+/// declared code past one byte is no process status; the command then says
+/// so on standard error and ends as a failure.
 fn status(code: i32) -> ExitCode {
     match u8::try_from(code) {
         Ok(code) => ExitCode::from(code),
-        // fallback: no declared status leaves a byte (they are 1 and 2); were
-        // one to, the command still ends as a failure.
-        Err(_) => ExitCode::FAILURE,
+        Err(error) => {
+            eprintln!("refused: the declared exit code {code} is no process status: {error}");
+            ExitCode::FAILURE
+        }
     }
 }
