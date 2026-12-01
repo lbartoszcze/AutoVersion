@@ -99,7 +99,7 @@
         "target": {
           "dependencies": [
             {
-              "alias": "tree_sitter",
+              "alias": "kod",
               "kind": "normal",
               "package": "wisent-code 0.1.0",
               "platform": null
