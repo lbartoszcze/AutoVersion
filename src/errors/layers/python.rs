@@ -3,9 +3,9 @@
 //! its public module-level bindings (`autoversion::surfaces`).
 
 use autoversion::surfaces::SurfaceRefusal;
-use wisent_errors::{Cause, Operation};
+use wisent_errors::{Cause, Code, Operation};
 
-use crate::errors::{DOCS, PLAIN};
+use crate::errors::DOCS;
 
 pub static MODULE_UNREADABLE: Cause = Cause {
     id: "module-unreadable",
@@ -13,7 +13,10 @@ pub static MODULE_UNREADABLE: Cause = Cause {
     cause: "the system refused the read: the path names no file, a directory, or one this user may not read",
     remedy: "name the package's __init__.py, or the module that holds its public names, by a path that exists and this user can read",
     test: "tests/python/main.rs::surface_refuses_each_module_it_cannot_read_without_running_it_and_reads_its_all_or_its_bindings",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static MODULE_UNPARSEABLE: Cause = Cause {
@@ -22,7 +25,10 @@ pub static MODULE_UNPARSEABLE: Cause = Cause {
     cause: "the module holds a syntax error, so its names cannot be read without guessing",
     remedy: "correct the syntax error `python -m py_compile` reports for the module",
     test: "tests/python/main.rs::surface_refuses_each_module_it_cannot_read_without_running_it_and_reads_its_all_or_its_bindings",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static ALL_REFERENCED: Cause = Cause {
@@ -31,7 +37,10 @@ pub static ALL_REFERENCED: Cause = Cause {
     cause: "__all__ is mutated, deleted or aliased outside its literal assignment, so what it holds is known only by running the module",
     remedy: "assign __all__ once as a literal list, tuple or set of strings, or have the product extract its own surface and pass it to autoversion decide",
     test: "tests/python/main.rs::surface_refuses_each_module_it_cannot_read_without_running_it_and_reads_its_all_or_its_bindings",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static ALL_NOT_DIRECT: Cause = Cause {
@@ -40,7 +49,10 @@ pub static ALL_NOT_DIRECT: Cause = Cause {
     cause: "__all__ is assigned under a condition or augmented with +=, so which names it holds depends on running the module",
     remedy: "assign __all__ once at module level as a literal list, tuple or set of strings, or have the product extract its own surface and pass it to autoversion decide",
     test: "tests/python/main.rs::surface_refuses_each_module_it_cannot_read_without_running_it_and_reads_its_all_or_its_bindings",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static ALL_NOT_LITERAL: Cause = Cause {
@@ -49,7 +61,10 @@ pub static ALL_NOT_LITERAL: Cause = Cause {
     cause: "__all__ is assigned something other than a literal list, tuple or set, such as a call or a name, so its contents are known only by executing the module",
     remedy: "write __all__ as a literal list of strings, or name the module bindings as the surface with --module-bindings if that is what the package promises",
     test: "tests/cli/main.rs::check_reads_two_python_packages_and_refuses_a_declared_version_the_change_does_not_make",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static ENTRY_NOT_STRING: Cause = Cause {
@@ -58,7 +73,10 @@ pub static ENTRY_NOT_STRING: Cause = Cause {
     cause: "the entry is not a plain string literal: a name, a call, or a string with a b, f or t prefix, interpolation or escape",
     remedy: "write each public name in __all__ as a plain string such as \"name\"",
     test: "tests/python/main.rs::surface_refuses_each_module_it_cannot_read_without_running_it_and_reads_its_all_or_its_bindings",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static ALL_MISSING: Cause = Cause {
@@ -67,7 +85,10 @@ pub static ALL_MISSING: Cause = Cause {
     cause: "the module declares no __all__, so it has no declared public surface to classify a release from",
     remedy: "declare __all__ in the module, pass --module-bindings to read its public module-level bindings instead, or supply a surface the product extracts itself to autoversion decide",
     test: "tests/cli/main.rs::check_reads_two_python_packages_and_refuses_a_declared_version_the_change_does_not_make",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static NO_PUBLIC_NAMES: Cause = Cause {
@@ -76,7 +97,10 @@ pub static NO_PUBLIC_NAMES: Cause = Cause {
     cause: "every module-level definition, assignment and re-export begins with an underscore or is a plain import, so the module binds no public name",
     remedy: "declare __all__, or point at the module that holds the package's public names",
     test: "tests/python/main.rs::surface_refuses_each_module_it_cannot_read_without_running_it_and_reads_its_all_or_its_bindings",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static PYTHON: Operation = Operation {

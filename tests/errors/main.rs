@@ -196,6 +196,18 @@ fn errors_check_holds_the_catalogue_to_the_standard_or_names_every_problem() {
         ],
     );
 
+    // A list and a test file that exist and cannot be read (a folder stands
+    // where each file is): each is named with the reading error.
+    let unreadable = copied_root("unreadable");
+    let list = unreadable.join(UNTESTED);
+    std::fs::remove_file(&list).unwrap();
+    std::fs::create_dir_all(&list).unwrap();
+    let root = unreadable.display().to_string();
+    let (status, sentence, envelope) = refused(&["errors", "check", "--root", &root]);
+    assert_eq!(status, Some(REFUSED), "{sentence}");
+    assert!(sentence.contains(&list.display().to_string()), "the unreadable list is named: {sentence}");
+    assert_eq!(envelope["context"]["cause"].as_str(), Some("standard-unmet"), "{envelope}");
+
     assert_eq!(usage(&["errors"]), usage_of("the following argument is required: errors check", "command-refused"));
     assert_eq!(usage(&["errors", "list"]), usage_of("invalid choice: errors list", "command-refused"));
     assert_eq!(usage(&["errors", "check"]), usage_of("the following argument is required: --root", "flag-incomplete"));

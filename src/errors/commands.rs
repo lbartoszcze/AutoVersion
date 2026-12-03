@@ -3,9 +3,9 @@
 //! through; `check` refuses on a step of its own, the version the product
 //! declares, and `errors check` on the catalogue it holds to the standard.
 
-use wisent_errors::{Cause, Operation};
+use wisent_errors::{Cause, Code, Operation};
 
-use super::{DOCS, DOCUMENT, PLAIN, PYTHON, RULE};
+use super::{DOCS, DOCUMENT, PYTHON, RULE};
 
 pub static DECIDE: Operation = Operation {
     id: "autoversion.decide",
@@ -23,7 +23,10 @@ pub static EXPECTED_VERSION_UNMADE: Cause = Cause {
     cause: "the surface change requires another next version than the one the product declares; the decision printed on stdout names the version it requires",
     remedy: "declare the version the decision names as next, or change the candidate package's public names (or pass --breaking) so the change makes the declared one",
     test: "tests/cli/main.rs::check_reads_two_python_packages_and_refuses_a_declared_version_the_change_does_not_make",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static CHECK: Operation = Operation {
@@ -52,7 +55,10 @@ pub static STANDARD_UNMET: Cause = Cause {
     cause: "a declaration breaks a rule of wisent-errors, a cause names a test function its file does not declare, or tests/untested-causes.json lists an entry the catalogue does not back",
     remedy: "fix each problem the refusal lists: write the test function a cause names, or list it in tests/untested-causes.json with why no local state provokes it, and remove an entry the catalogue does not back",
     test: "tests/errors/main.rs::errors_check_holds_the_catalogue_to_the_standard_or_names_every_problem",
-    ..PLAIN
+    code: Code::Refused,
+    usage: false,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static ERRORS: Operation = Operation {

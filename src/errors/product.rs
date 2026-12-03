@@ -1,9 +1,9 @@
 //! `autoversion`: what every command shares: the command line read before
 //! anything else. Each refusal here is answered with the usage and exits 2.
 
-use wisent_errors::{Cause, Operation};
+use wisent_errors::{Cause, Code, Operation};
 
-use super::{CHECK, DECIDE, DOCS, ERRORS, PLAIN, SURFACE};
+use super::{CHECK, DECIDE, DOCS, ERRORS, SURFACE};
 
 pub static COMMAND_REFUSED: Cause = Cause {
     id: "command-refused",
@@ -12,7 +12,9 @@ pub static COMMAND_REFUSED: Cause = Cause {
     cause: "no command was named, or the word in its place is not decide, check, surface, order or errors check",
     remedy: "run `autoversion --help` and name one of the commands it lists: decide, check, surface, order or errors check",
     test: "tests/cli/main.rs::a_wrong_invocation_is_refused_with_the_usage",
-    ..PLAIN
+    code: Code::Refused,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static FLAG_UNRECOGNIZED: Cause = Cause {
@@ -22,7 +24,9 @@ pub static FLAG_UNRECOGNIZED: Cause = Cause {
     cause: "a flag the command does not take was given: each command reads only the flags its own usage line lists",
     remedy: "drop the flag the refusal names, or give only the flags `autoversion --help` lists on the command's own line",
     test: "tests/cli/main.rs::order_says_whether_one_version_is_newer_or_names_the_flag_it_lacks",
-    ..PLAIN
+    code: Code::Refused,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static FLAG_INCOMPLETE: Cause = Cause {
@@ -32,7 +36,9 @@ pub static FLAG_INCOMPLETE: Cause = Cause {
     cause: "a flag the command requires was left out, or a flag that takes a value was the last word, with no value after it",
     remedy: "give the flag the refusal names, with its value, as the command's line in `autoversion --help` shows",
     test: "tests/cli/main.rs::order_says_whether_one_version_is_newer_or_names_the_flag_it_lacks",
-    ..PLAIN
+    code: Code::Refused,
+    exit: None,
+    observed: "{refusal}",
 };
 
 pub static AUTOVERSION: Operation = Operation {

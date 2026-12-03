@@ -37,19 +37,6 @@ pub const FAILURE_EXIT: i32 = 1; // https://www.gnu.org/software/bash/manual/htm
 /// The page every cause is a line on: the README's refusals.
 pub(crate) const DOCS: &str = "https://github.com/lbartoszcze/AutoVersion/blob/main/README.md#refusals";
 
-/// Every cause starts from this one and names what is its own.
-pub(crate) const PLAIN: Cause = Cause {
-    id: "",
-    code: Code::Refused,
-    usage: false,
-    exit: None,
-    failed: "",
-    cause: "",
-    observed: "{refusal}",
-    remedy: "",
-    test: "",
-};
-
 /// The functionalities `autoversion` declares: the product, its commands,
 /// then the layers they use. Only `autoversion errors check` reads the list;
 /// every refusal names its own functionality.

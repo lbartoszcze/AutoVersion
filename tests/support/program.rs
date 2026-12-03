@@ -27,6 +27,6 @@ macro_rules! own_program {
 #[macro_export]
 macro_rules! own_bin {
     () => {
-        env!("CARGO_BIN_EXE_autoversion")
+        crate::own_bin!(main)
     };
 }

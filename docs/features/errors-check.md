@@ -15,7 +15,7 @@ From `asked` to `answered` when `errors check --root DIR` runs (`errors::check::
 - outcome `test-unwritten`: a cause names a test function its file does not declare and the list does not hold it; each such cause is named with its file and test; cause `standard-unmet`; test `tests/errors/main.rs::errors_check_holds_the_catalogue_to_the_standard_or_names_every_problem`
 - outcome `list-unshaped`: `tests/untested-causes.json` is not a list of `{operation, cause, test, why, needs}`, or an entry holds another key; the list is named with what it holds; cause `standard-unmet`; test `tests/errors/main.rs::errors_check_holds_the_catalogue_to_the_standard_or_names_every_problem`
 - outcome `list-unbacked`: an entry names a cause nobody declares, a test already written, or another test than its cause names; each entry is named; cause `standard-unmet`; test `tests/errors/main.rs::errors_check_holds_the_catalogue_to_the_standard_or_names_every_problem`
-- outcome `file-unreadable`: the untested-causes list or a test file a cause names exists and cannot be read; the file is named with the reading error, and a list that is absent is read as empty; cause `standard-unmet`; test `debt`
+- outcome `file-unreadable`: the untested-causes list or a test file a cause names exists and cannot be read; the file is named with the reading error, and a list that is absent is read as empty; cause `standard-unmet`; test `tests/errors/main.rs::errors_check_holds_the_catalogue_to_the_standard_or_names_every_problem`
 
 ## Class questions
 ### outcome-completeness
